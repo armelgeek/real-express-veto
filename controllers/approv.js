@@ -65,10 +65,6 @@ exports.updateFacture = async (req, res, next) => {
   const exist = req.body.exist;
   const missing = req.body.missing;
   const added = req.body.added;
-  /* console.log("added", added);
-  console.log("missing", missing);
-
-  console.log("exist", exist);*/
   await sequelize
     .transaction(async (t) => {
       if (exist.length > 0) {
@@ -117,7 +113,7 @@ exports.updateFacture = async (req, res, next) => {
     })
     .then(function (result) {
       res.send({
-        message: "Approvisionnement reussie",
+        message: "Approvisionnement mis a jour",
       });
     })
     .catch(function (err) {
@@ -126,6 +122,41 @@ exports.updateFacture = async (req, res, next) => {
     });
   //console.log(req);
 };
+
+exports.deleteFacture = async (req, res, next) => {
+  const contenu = req.body.contenu;
+  await sequelize
+    .transaction(async (t) => {
+      if (contenu.length > 0) {
+        for (const c of contenu) {
+          let product = await db.product.findByPk(c.id, { transaction: t });
+          await product.decrement(
+            {
+              quantity_brute: c.quantityParProduct,
+            },
+            { transaction: t }
+          );
+        }
+      }
+      await db.approvisionnement.destroy({
+        transaction: t,
+        where: {
+          id: req.body.id,
+        },
+      });
+    })
+    .then(function (result) {
+      res.send({
+        message: "Suppresion avec success",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });
+  //console.log(req);*/
+};
+
 exports.approvByDate = async (req, res) => {
   let total = 0;
   var whereStatement = {};
