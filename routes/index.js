@@ -1,0 +1,37 @@
+const { Router } = require("express");
+const router = Router();
+const productController=require("../controllers/product");
+const commandeController = require("../controllers/commande");
+const approvController= require("../controllers/approv");
+const userController = require("../controllers/user");
+const sortieDepotController = require("../controllers/sortiedepot");
+router.get("/", (req, res) => res.send("This is root!"));
+router.post("/create-product",productController.createProduct);
+router.post("/update-product",productController.updateProduct);
+router.put("/update-data-product",productController.updateDataProduct);
+router.get("/get-approv-by-date",approvController.approvByDate);
+
+router.get("/product/fournisseur",productController.getProductByFournisseur);
+router.get("/set-payer-commande",commandeController.setPayerCommande);
+router.get("/product/category",productController.getProductByCategory);
+router.get("/perimer",productController.getProductPerime);
+router.get("/entree",commandeController.getEntreeProduit);
+router.get("/sortie",commandeController.getSortieProduit);
+router.get("/rupture/stock",productController.getProductRuptureStock)
+router.get("/credit",commandeController.getCredit);
+router.get("/vente-cva",commandeController.getCommandeCVa);
+router.get("/cva",commandeController.getCVa);
+
+router.get("/direct",commandeController.getCommandeDirect);
+
+router.get("/journal",commandeController.getCommande);
+
+router.get("/credit-vaccinateur",commandeController.getCreditVaccinateur)
+router.get("/benefices",commandeController.beneficeEntre2Dates);
+router.get("/reste-a-payer",commandeController.resteApayerEntre2Dates);
+
+router.post("/signup", userController.signup);
+router.post("/signin", userController.signin);
+router.get("/sortie/depot/by/product",sortieDepotController.getSortieDepotActual);
+router.get("/recette/to/day",commandeController.getCommandeToDay);
+module.exports = router;

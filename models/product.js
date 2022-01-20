@@ -1,0 +1,105 @@
+const moment = require("moment");
+
+module.exports = (sequelize, Sequelize) => {
+  const Product = sequelize.define(
+    "products",
+    {
+      name: {
+        type:Sequelize.STRING
+      },
+      prixVente: {
+        type:Sequelize.FLOAT
+      },
+      prixFournisseur: {
+        type:Sequelize.FLOAT
+      },
+      prixVaccinateur:{
+        type:Sequelize.FLOAT
+      },
+      type: {
+        type:Sequelize.STRING
+      },
+      uniteMesure: {
+        type:Sequelize.STRING
+      },
+      doseDefault: {
+        type:Sequelize.FLOAT
+      },
+      doseRestantEnMg:{
+        type:Sequelize.FLOAT
+      },
+      qttByCC: {
+        type:Sequelize.FLOAT
+      },
+      quantityBrute:{
+        type:Sequelize.FLOAT
+      },
+      quantityBruteCVA:{
+        type:Sequelize.FLOAT
+      },
+      quantityCCCVA:{
+        type:Sequelize.FLOAT
+      },
+      quantityParProduct: {
+        type:Sequelize.FLOAT
+      },
+      prixParCC: {
+        type:Sequelize.FLOAT
+      },
+      quantityCC: {
+        type:Sequelize.FLOAT
+      },
+
+      qttyspecificmirror:{
+        type:Sequelize.FLOAT
+      },
+      condml:{
+        type:Sequelize.FLOAT
+      },
+      condsize:{
+        type:Sequelize.FLOAT
+      },
+      condval:{
+        type:Sequelize.FLOAT
+      },
+      qttccpvente:{
+        type:Sequelize.FLOAT
+      },
+      prixqttccvente:{
+        type:Sequelize.FLOAT,
+      },
+      refSortie:{
+        type:Sequelize.STRING
+      },
+      refQtSortie:{
+        type:Sequelize.INTEGER
+      },
+      datePer: {
+        type: Sequelize.DATEONLY,
+        get: function () {
+          return moment.utc(this.getDataValue("datePer")).format("YYYY-MM-DD");
+        },
+        field: "datePer",
+      },
+      createdAt: {
+        type: Sequelize.DATEONLY,
+        get: function () {
+          return moment
+            .utc(this.getDataValue("createdAt"))
+            .format("YYYY-MM-DD");
+        },
+        field: "createdAt",
+      },
+      updatedAt: {
+        type: Sequelize.DATEONLY,
+        field: "updatedAt",
+      },
+    },
+    {
+      timestamps: true,
+      underscored: true,
+      freezeTableName: true,
+    }
+  );
+  return Product;
+};
