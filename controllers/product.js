@@ -179,7 +179,7 @@ exports.getProductPerime = async (req, res) => {
       await res.respond(
         db.product.findAndCountAll({
           where: {
-            createdAt: {
+            datePer: {
               [Op.lte]: moment().add(data.nb_mois || 3, "M"),
             },
           },

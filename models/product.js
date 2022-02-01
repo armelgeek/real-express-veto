@@ -49,7 +49,12 @@ module.exports = (sequelize, Sequelize) => {
       quantityCC: {
         type:Sequelize.FLOAT
       },
-
+      conditionnement:{
+        type:Sequelize.FLOAT
+      },
+      remise:{
+        type:Sequelize.FLOAT
+      },
       qttyspecificmirror:{
         type:Sequelize.FLOAT
       },
