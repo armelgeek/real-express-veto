@@ -185,6 +185,7 @@ exports.getSortieProduit = async (req, res) => {
     };
   }
   whereStatement.sorte = "sortie";
+  whereStatement.type = "vente-depot";
   res.send(
     getPagingData(
       await res.respond(

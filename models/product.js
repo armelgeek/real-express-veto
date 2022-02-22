@@ -79,6 +79,30 @@ module.exports = (sequelize, Sequelize) => {
       refQtSortie:{
         type:Sequelize.INTEGER
       },
+      remise:{
+        type:Sequelize.INTEGER
+      },
+      qttByCCDepot:{
+        type:Sequelize.FLOAT
+      },
+      condmldepot:{
+        type:Sequelize.FLOAT
+      },
+      condvaldepot:{
+        type:Sequelize.FLOAT
+      },
+      qttccpventedepot:{
+        type:Sequelize.FLOAT
+      },
+      prixqttccventedepot:{
+        type:Sequelize.FLOAT
+      },
+      quantityParProductDepot:{
+        type:Sequelize.FLOAT
+      },
+      condsizedepot:{
+        type:Sequelize.INTEGER
+      },
       datePer: {
         type: Sequelize.DATEONLY,
         get: function () {

@@ -2,6 +2,7 @@
   "name": "taobao-express",
   "version": "1.0.0",
   "description": "",
+  "author": "Armel wanes - Miray Geek",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -9,13 +10,13 @@
     "dev": "nodemon server.js",
     "db:reset": "npx sequelize-cli db:drop && npx sequelize-cli db:create && npx sequelize-cli db:migrate && npx sequelize-cli db:seed:all"
   },
-  "author": "ARMEL WANES",
   "license": "ISC",
   "dependencies": {
     "@vonage/server-sdk": "^2.10.10",
     "bcrypt": "^5.0.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.19.0",
+    "cls-hooked": "^4.2.2",
     "cookie-parser": "^1.4.5",
     "cors": "^2.8.5",
     "dotenv": "^10.0.0",
