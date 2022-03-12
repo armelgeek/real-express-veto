@@ -6,9 +6,14 @@ const approvController= require("../controllers/approv");
 const userController = require("../controllers/user");
 const sortieDepotController = require("../controllers/sortiedepot");
 router.get("/", (req, res) => res.send("This is root!"));
+
 router.post("/create-product",productController.createProduct);
 router.post("/update-product",productController.updateProduct);
 router.put("/update-data-product",productController.updateDataProduct);
+
+router.post("/create-facture",approvController.createFacture);
+router.put("/update-facture",approvController.updateFacture);
+
 router.get("/get-approv-by-date",approvController.approvByDate);
 
 router.get("/product/fournisseur",productController.getProductByFournisseur);

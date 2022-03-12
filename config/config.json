@@ -2,11 +2,12 @@
   "development": {
     "username": "armel",
     "password": "@Callmewanes96",
-    "database": "cmv_3",
+    "database": "cmv",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "port": 3306
   },
+
   "test": {
     "username": "postgres",
     "password": null,
