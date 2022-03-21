@@ -4,6 +4,8 @@ const createError = require("http-errors");
 const logger = require("morgan");
 const cors = require("cors");
 const app = express();
+
+const path = require('path');
 const promiseMiddleware = require("./middlewares/promise");
 
 //const allowedOrigins ="https://taobao-mada.herokuapp.com/"
@@ -18,7 +20,12 @@ const routes = require("./routes");
 const db = require("./models");
 
 app.use(promiseMiddleware());
+app.set('appPath', 'public');
+app.use(express.static(__dirname +'/build'));
 
+app.get('/',function(req, res) {
+    res.sendfile(app.get('appPath') + 'index.html');
+  });
 app.use("/api", routes);
 require('./routes/route')(app);
 app.use(function (req, res, next) {

@@ -1,0 +1,27 @@
+{
+  "files": {
+    "main.css": "./static/css/main.e2958b92.chunk.css",
+    "main.js": "./static/js/main.d1bd807b.chunk.js",
+    "main.js.map": "./static/js/main.d1bd807b.chunk.js.map",
+    "runtime-main.js": "./static/js/runtime-main.05db033d.js",
+    "runtime-main.js.map": "./static/js/runtime-main.05db033d.js.map",
+    "static/css/2.e79bdf84.chunk.css": "./static/css/2.e79bdf84.chunk.css",
+    "static/js/2.7a887b30.chunk.js": "./static/js/2.7a887b30.chunk.js",
+    "static/js/2.7a887b30.chunk.js.map": "./static/js/2.7a887b30.chunk.js.map",
+    "static/js/3.039ec70d.chunk.js": "./static/js/3.039ec70d.chunk.js",
+    "static/js/3.039ec70d.chunk.js.map": "./static/js/3.039ec70d.chunk.js.map",
+    "index.html": "./index.html",
+    "static/css/2.e79bdf84.chunk.css.map": "./static/css/2.e79bdf84.chunk.css.map",
+    "static/css/main.e2958b92.chunk.css.map": "./static/css/main.e2958b92.chunk.css.map",
+    "static/js/2.7a887b30.chunk.js.LICENSE.txt": "./static/js/2.7a887b30.chunk.js.LICENSE.txt",
+    "static/media/logo.6ce24c58.svg": "./static/media/logo.6ce24c58.svg",
+    "static/media/600.css": "./static/media/montserrat-vietnamese-600-normal.daf7a2f0.woff2"
+  },
+  "entrypoints": [
+    "static/js/runtime-main.05db033d.js",
+    "static/css/2.e79bdf84.chunk.css",
+    "static/js/2.7a887b30.chunk.js",
+    "static/css/main.e2958b92.chunk.css",
+    "static/js/main.d1bd807b.chunk.js"
+  ]
+}

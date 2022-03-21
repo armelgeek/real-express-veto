@@ -1,5 +1,5 @@
 {
-  "name": "taobao-express",
+  "name": "veto-express",
   "version": "1.0.0",
   "description": "",
   "author": "Armel wanes - Miray Geek",
@@ -12,7 +12,8 @@
   },
   "license": "ISC",
   "dependencies": {
-    "@vonage/server-sdk": "^2.10.10",
+    "electron": "^1.6.10",
+    "electron-builder": "^19.6.1",
     "bcrypt": "^5.0.1",
     "bcryptjs": "^2.4.3",
     "body-parser": "^1.19.0",
@@ -20,6 +21,8 @@
     "cookie-parser": "^1.4.5",
     "cors": "^2.8.5",
     "dotenv": "^10.0.0",
+    "electron-is-dev": "^2.0.0",
+    "electron-updater": "^4.6.5",
     "express": "^4.17.1",
     "express-jwt": "^6.1.0",
     "express-validator": "^6.12.1",
@@ -35,5 +38,38 @@
     "query-string": "^7.0.1",
     "sequelize": "^6.6.5",
     "uuid": "^8.3.2"
+  },
+  "build": {
+    "appId": "com.miraygeek.cbva",
+    "productName": "Cabinet veterinaire Ambalavao",
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "http://127.0.0.1:8100/"
+      }
+    ],
+    "mac": {
+      "target": [
+        "zip",
+        "dmg"
+      ],
+      "category": "armelwanes.app.electron.dev",
+      "icon": "icon/icon.icns"
+    },
+    "dmg": {
+      "icon": "icon/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "win": {
+      "target": [
+        "NSIS"
+      ],
+      "icon": "icon/icon.ico"
+    }
   }
 }
