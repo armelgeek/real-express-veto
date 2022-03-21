@@ -76,7 +76,8 @@ exports.updateFromMagasin = async (req, res, next) => {
           });
         }
       }
-      if (added.length > 0) {
+      if (added.length > 0)
+      {
         for (const ad of added) {
           let product = await db.product.findByPk(ad.id, { transaction: t });
           await product.decrement(
@@ -214,6 +215,7 @@ exports.updateFromDepot = async (req, res, next) => {
   const sorte = req.body.sorte;
   const type = req.body.type;
   const status = req.body.status;
+  const dateCom = req.body.dateCom;
   const emprunterId = req.body.emprunterId;
   const vaccinateurId = req.body.vaccinateurId;
   const exist = req.body.exist;
@@ -259,6 +261,7 @@ exports.updateFromDepot = async (req, res, next) => {
           status: status,
           vaccinateurId: vaccinateurId,
           emprunterId: emprunterId,
+          dateCom:dateCom
         },
         { transaction: t, where: { id: id } }
       );
@@ -480,8 +483,7 @@ exports.getCredit = async (req, res) => {
       await res.respond(
         db.commande.findAndCountAll({
           where: {
-            type: "credit",
-            status: false,
+            type: "vente-depot-credit",
           },
           include: ["emprunter"],
         })
@@ -498,8 +500,7 @@ exports.getCreditVaccinateur = async (req, res) => {
       await res.respond(
         db.commande.findAndCountAll({
           where: {
-            type: "vaccinateur",
-            status: false,
+            type: "vente-depot-vaccinateur",
           },
           include: ["vaccinateur"],
         })
