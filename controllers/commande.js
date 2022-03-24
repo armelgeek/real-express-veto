@@ -484,6 +484,10 @@ exports.getCredit = async (req, res) => {
         db.commande.findAndCountAll({
           where: {
             type: "vente-depot-credit",
+            dateCom:{
+              [Op.gte]: moment(req.query.deb),
+              [Op.lte]: moment(req.query.fin),
+            }
           },
           include: ["emprunter"],
         })
@@ -722,9 +726,9 @@ exports.getCVa = async (req, res) => {
   );
 };
 
-exports.getCommande = async (req, res) => {
+exports.getCommande= async (req, res) => {
   var whereStatement = {};
-  whereStatement.type = "vente-cva";
+  whereStatement.type = 'vente-cva';
   if (req.query.deb && req.query.fin) {
     whereStatement.dateCom = {
       [Op.gte]: moment(req.query.deb),
@@ -735,8 +739,29 @@ exports.getCommande = async (req, res) => {
     getPagingData(
       await res.respond(
         db.commande.findAndCountAll({
-          where: whereStatement,
-          include: ["emprunter", "vaccinateur"],
+          where: whereStatement
+        })
+      ),
+      0,
+      10000
+    )
+  );
+};
+
+exports.getCommandetdb = async (req, res) => {
+  var whereStatement = {};
+  whereStatement.type = req.query.type;
+  if (req.query.deb && req.query.fin) {
+    whereStatement.dateCom = {
+      [Op.gte]: moment(req.query.deb),
+      [Op.lte]: moment(req.query.fin),
+    };
+  }
+  res.send(
+    getPagingData(
+      await res.respond(
+        db.commande.findAndCountAll({
+          where: whereStatement
         })
       ),
       0,

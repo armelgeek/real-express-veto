@@ -7,6 +7,7 @@ const userController = require("../controllers/user");
 const sortieDepotController = require("../controllers/sortiedepot");
 router.get("/", (req, res) => res.send("This is root!"));
 
+router.get("/get-tdb-commande", commandeController.getCommandetdb);
 router.post("/create-product", productController.createProduct);
 router.post("/update-product", productController.updateProduct);
 router.put("/update-data-product", productController.updateDataProduct);
