@@ -4,6 +4,407 @@ const moment = require("moment");
 const { Op } = require("sequelize");
 const { sequelize } = require("../models/index.js");
 
+/**
+ * debut du fonction de retour de produit
+ */
+const oneSoldOneReturn = (product, initialCommande) => {
+  // 1 vendu,1 retour
+  let etat = "none";
+  let diff = 0;
+  if (product.quantityParProduct > 0) {
+    if (product.quantityBruteCVA >= 0) {
+      if (product.quantityParProduct == initialCommande.quantityParProduct) {
+        //  product.quantityBruteCVA += product.quantityParProduct;
+        diff = 0;
+        etat = "same-qtt";
+      } else if (
+        initialCommande.quantityParProduct > product.quantityParProduct
+      ) {
+        diff = initialCommande.quantityParProduct - product.quantityParProduct;
+        // initialCommande.quantityParProduct -= diff;
+        // initialCommande.quantityBruteCVA += diff;
+        // product.quantityParProduct = 0;
+        // product.quantityBruteCVA += diff;
+        etat = "minus-qtt";
+      } else if (
+        initialCommande.quantityParProduct < product.quantityParProduct
+      ) {
+        diff = product.quantityParProduct - initialCommande.quantityParProduct;
+        /* initialCommande.quantityParProduct += diff;
+        if (initialCommande.quantityBruteCVA - diff > 0) {
+          initialCommande.quantityBruteCVA -= diff;
+        } else {
+          initialCommande.quantityBruteCVA = 0;
+        }
+*/
+        // product.quantityParProduct = 0;
+        // product.quantityBruteCVA -= differ;
+        etat = "add-qtt";
+      }
+    }
+  }
+  return {
+    diff,
+    quantityParProduct: product.quantityParProduct,
+    transformedCommande: initialCommande,
+    etat,
+  };
+};
+const mlSoldIncrement = (product, initialCommande) => {
+  let etat = "none";
+  let diff = 0;
+  let diffcc = 0;
+  if (product.qttByCC > 0) {
+    if (product.quantityParProduct > 0) {
+      if (product.quantityParProduct == initialCommande.quantityParProduct) {
+        if (product.qttByCC > initialCommande.qttByCC) {
+          // 19 < 20
+          diffcc = product.qttByCC - initialCommande.qttByCC;
+          // 20 - 10 = 10
+          initialCommande.qttByCC += diffcc;
+          // 10 +10 = 20
+          if (product.quantityCCCVA - diffcc > 0) {
+            // 40 - 10 = 30
+            if (initialCommande.quantityCCCVA - diffcc > 0) {
+              initialCommande.quantityCCCVA -= diffcc;
+            } else {
+              initialCommande.quantityCCCVA = 0;
+            }
+            if (product.quantityCCCVA - diffcc > 0) {
+              product.quantityCCCVA -= diffcc;
+            } else {
+              product.quantityCCCVA = 0;
+            }
+          } else {
+            if (product.quantityBruteCVA > 0) {
+              if (diffcc - product.quantityCCCVA == 0) {
+                product.quantityCCCVA = 0;
+              } else {
+                product.quantityBruteCVA -= 1;
+                //100 + (60-59)
+                product.quantityCCCVA =
+                  product.doseDefault - (diffcc - product.quantityCCCVA);
+              }
+            } else {
+              // 40 - 40 = 0
+              product.quantityCCCVA = 0;
+            }
+          }
+          etat = "same-cc-big-qtt";
+        }
+        if (product.qttByCC < initialCommande.qttByCC) {
+          diffcc = initialCommande.qttByCC - product.qttByCC;
+          // 90 - 20 = 70
+          initialCommande.qttByCC -= diffcc;
+
+          // 20
+          if (initialCommande.quantityCCCVA + diffcc > product.doseDefault) {
+            // 40 + 70 =110 > 100
+            initialCommande.quantityBruteCVA += 1;
+            // + 1 boite
+            initialCommande.quantityCCCVA =
+              initialCommande.quantityCCCVA + diffcc - product.doseDefault;
+            // 110 - 100 = 10
+          } else {
+            // 40 + 14 = 64 < 100
+            initialCommande.quantityCCCVA += diffcc;
+          }
+          if (initialCommande.quantityParProduct - diff < 0) {
+            initialCommande.quantityParProduct -= diff;
+          } else 
+            initialCommande.quantityParProduct = 0;
+          }
+          if (product.quantityCCCVA + diffcc > product.doseDefault) {
+            product.quantityBruteCVA += 1;
+            product.quantityCCCVA =
+              product.quantityCCCVA + diffcc - product.doseDefault;
+          } else {
+            product.quantityCCCVA += diffcc;
+          }
+
+          etat = "samme-cc-min-qtt";
+        }
+      }
+      if (initialCommande.quantityParProduct > product.quantityParProduct) {
+        // 1  > 0
+        diff = initialCommande.quantityParProduct - product.quantityParProduct;
+
+        if (product.qttByCC > initialCommande.qttByCC) {
+          // 11 _ 9
+          // 19 < 20
+          diffcc = product.qttByCC - initialCommande.qttByCC;
+          // 20 - 10 = 10
+          initialCommande.qttByCC += diffcc;
+          // 10 +10 = 20
+          if (product.quantityCCCVA - diffcc > 0) {
+            // 40 - 10 = 30
+            if (initialCommande.quantityCCCVA - diffcc > 0) {
+              initialCommande.quantityCCCVA -= diffcc;
+            } else {
+              initialCommande.quantityCCCVA = 0;
+            }
+            if (product.quantityCCCVA - diffcc > 0) {
+              product.quantityCCCVA -= diffcc;
+            } else {
+              product.quantityCCCVA = 0;
+            }
+            if (product.quantityBruteCVA - diff > 0) {
+              product.quantityBruteCVA -= diff;
+            } else {
+              product.quantityBruteCVA = 0;
+            }
+          } else {
+            if (product.quantityBruteCVA > 0) {
+              if (diffcc - product.quantityCCCVA == 0) {
+                product.quantityCCCVA = 0;
+              } else {
+                if (product.quantityBruteCVA - diff - 1 < 0) {
+                  product.quantityBruteCVA = 0;
+                } else {
+                  product.quantityBruteCVA =
+                    product.quantityBruteCVA - diff - 1;
+                }
+                product.quantityCCCVA =
+                  product.doseDefault - (diffcc - product.quantityCCCVA);
+              }
+            } else {
+              // 40 - 40 = 0
+              product.quantityCCCVA = 0;
+            }
+          }
+        }
+        if (product.qttByCC < initialCommande.qttByCC) {
+          // 9 _ 11
+
+          diffcc = initialCommande.qttByCC - product.qttByCC;
+          // 90 - 20 = 70
+          initialCommande.qttByCC -= diffcc;
+          // 20
+          if (initialCommande.quantityCCCVA + diffcc > product.doseDefault) {
+            // 40 + 70 =110 > 100
+            initialCommande.quantityBruteCVA += 1;
+            // + 1 boite
+            initialCommande.quantityCCCVA =
+              initialCommande.quantityCCCVA + diffcc - product.doseDefault;
+            // 110 - 100 = 10
+          } else {
+            // 40 + 14 = 64 < 100
+            initialCommande.quantityCCCVA += diffcc;
+          }
+          if (product.quantityCCCVA + diffcc > product.doseDefault) {
+            product.quantityBruteCVA = product.quantityBruteCVA + diff + 1;
+            product.quantityCCCVA =
+              product.quantityCCCVA + diffcc - product.doseDefault;
+          } else {
+            product.quantityBruteCVA += diff;
+            product.quantityCCCVA += diffcc;
+          }
+        }
+        etat = "minus-qtt-with-cc";
+      }
+      if (initialCommande.quantityParProduct < product.quantityParProduct) {
+        etat = "add-qtt-with-cc";
+        diff = product.quantityParProduct - initialCommande.quantityParProduct;
+        if (initialCommande.qttByCC > product.qttByCC) {
+          // 90 20
+          diffcc = initialCommande.qttByCC - product.qttByCC;
+          // 90 - 20 = 70
+          initialCommande.qttByCC -= diffcc;
+          // 20
+          if (initialCommande.quantityCCCVA + diffcc > product.doseDefault) {
+            // 40 + 70 =110 > 100
+            initialCommande.quantityBruteCVA += 1;
+            // + 1 boite
+            initialCommande.quantityCCCVA =
+              initialCommande.quantityCCCVA + diffcc - product.doseDefault;
+            // 110 - 100 = 10
+          } else {
+            // 40 + 14 = 64 < 100
+            initialCommande.quantityCCCVA += diffcc;
+          }
+          if (product.quantityCCCVA + diffcc > product.doseDefault) {
+            product.quantityBruteCVA = product.quantityBruteCVA + diff + 1;
+            product.quantityCCCVA =
+              product.quantityCCCVA + diffcc - product.doseDefault;
+          } else {
+            product.quantityBruteCVA += diff;
+            product.quantityCCCVA += diffcc;
+          }
+          product.quantityBruteCVA += diff;
+          //initialCommande.qttByCC -= diffcc;
+          //initialCommande.quantityCCCVA += diffcc;
+          // 21 > 20
+        }
+        if (initialCommande.qttByCC < product.qttByCC) {
+          // 19 < 20
+          diffcc = product.qttByCC - initialCommande.qttByCC;
+
+          // 20 - 10 = 10
+          initialCommande.qttByCC += diffcc;
+          // 10 +10 = 20
+          if (product.quantityCCCVA - diffcc > 0) {
+            // 40 - 10 = 30
+            if (initialCommande.quantityCCCVA - diffcc > 0) {
+              initialCommande.quantityCCCVA -= diffcc;
+            } else {
+              initialCommande.quantityCCCVA = 0;
+            }
+            if (product.quantityCCCVA - diffcc > 0) {
+              product.quantityCCCVA -= diffcc;
+            } else {
+              product.quantityCCCVA = 0;
+            }
+          } else {
+            if (product.quantityBruteCVA > 0) {
+              if (diffcc - diff - product.quantityCCCVA == 0) {
+                product.quantityCCCVA = 0;
+              } else {
+                if (product.quantityBruteCVA - 1 - diff < 0) {
+                  product.quantityBruteCVA -= 1;
+                } else {
+                  product.quantityBruteCVA = 0;
+                }
+                product.quantityCCCVA =
+                  product.doseDefault - (diffcc - product.quantityCCCVA);
+              }
+            } else {
+              // 40 - 40 = 0
+              product.quantityCCCVA = 0;
+            }
+          }
+          product.quantityBruteCVA += diff;
+          ///
+        }
+      }
+    } else {
+      if (product.quantityCCCVA >= 0) {
+        if (product.qttByCC == initialCommande.qttByCC) {
+          etat = "same-qtt-cc";
+        }
+        if (initialCommande.qttByCC > product.qttByCC) {
+          etat = "minus-qtt-cc";
+          // 90 20
+          diffcc = initialCommande.qttByCC - product.qttByCC;
+          // 90 - 20 = 70
+          initialCommande.qttByCC -= diffcc;
+          // 20
+          if (initialCommande.quantityCCCVA + diffcc > product.doseDefault) {
+            // 40 + 70 =110 > 100
+            initialCommande.quantityBruteCVA += 1;
+            // + 1 boite
+            initialCommande.quantityCCCVA =
+              initialCommande.quantityCCCVA + diffcc - product.doseDefault;
+            // 110 - 100 = 10
+          } else {
+            // 40 + 14 = 64 < 100
+            initialCommande.quantityCCCVA += diffcc;
+          }
+          if (product.quantityCCCVA + diffcc > product.doseDefault) {
+            product.quantityBruteCVA += 1;
+            product.quantityCCCVA =
+              product.quantityCCCVA + diffcc - product.doseDefault;
+          } else {
+            product.quantityCCCVA += diffcc;
+          }
+
+          //initialCommande.qttByCC -= diffcc;
+          //initialCommande.quantityCCCVA += diffcc;
+          // 21 > 20
+        }
+        if (initialCommande.qttByCC < product.qttByCC) {
+          // 19 < 20
+          etat = "add-qtt-cc";
+          diffcc = product.qttByCC - initialCommande.qttByCC;
+
+          // 20 - 10 = 10
+          initialCommande.qttByCC += diffcc;
+          // 10 +10 = 20
+          if (product.quantityCCCVA - diffcc > 0) {
+            // 40 - 10 = 30
+            if (initialCommande.quantityCCCVA - diffcc > 0) {
+              initialCommande.quantityCCCVA -= diffcc;
+            } else {
+              initialCommande.quantityCCCVA = 0;
+            }
+            if (product.quantityCCCVA - diffcc > 0) {
+              product.quantityCCCVA -= diffcc;
+            } else {
+              product.quantityCCCVA = 0;
+            }
+          } else {
+            if (product.quantityBruteCVA > 0) {
+              if (diffcc - product.quantityCCCVA == 0) {
+                product.quantityCCCVA = 0;
+              } else {
+                product.quantityBruteCVA -= 1;
+                //100 + (60-59)
+                product.quantityCCCVA =
+                  product.doseDefault - (diffcc - product.quantityCCCVA);
+              }
+            } else {
+              // 40 - 40 = 0
+              product.quantityBruteCVA = 0;
+              product.quantityCCCVA = 0;
+            }
+          }
+
+          ///
+        }
+        /* if (product.quantityCCCVA + product.qttByCC > product.doseDefault) {
+        //20 + reste ML > dosedefault  qttbrute +1, qttcc = quantityCCCVA + qttByCC - doseDefault
+        // 90 + 20 > 100
+        product.quantityBruteCVA += 1;
+        product.quantityCCCVA =
+          product.quantityCCCVA + product.qttByCC - product.doseDefault;
+      } else {
+        // 20 + 20 < 100
+        product.quantityCCCVA += product.qttByCC;
+      }*/
+      }
+    }
+  } else {
+    if (product.quantityParProduct >= 0) {
+      if (product.quantityBruteCVA > 0) {
+        if (product.quantityParProduct == initialCommande.quantityParProduct) {
+          //  product.quantityBruteCVA += product.quantityParProduct;
+          diff = 0;
+          etat = "same-qtt";
+        }
+        if (initialCommande.quantityParProduct > product.quantityParProduct) {
+          diff =
+            initialCommande.quantityParProduct - product.quantityParProduct;
+          initialCommande.quantityParProduct -= diff;
+          initialCommande.quantityBruteCVA += diff;
+          product.quantityParProduct = 0;
+          product.quantityBruteCVA += diff;
+          etat = "minus-qtt";
+        }
+        if (initialCommande.quantityParProduct < product.quantityParProduct) {
+          diff =
+            product.quantityParProduct - initialCommande.quantityParProduct;
+          initialCommande.quantityParProduct += diff;
+          if (initialCommande.quantityBruteCVA - diff > 0) {
+            initialCommande.quantityBruteCVA -= diff;
+          }
+          if (product.quantityBruteCVA - diff > 0) {
+            product.quantityBruteCVA -= diff;
+          }
+          product.quantityParProduct = 0;
+          // product.quantityBruteCVA -= differ;
+          etat = "add-qtt";
+        }
+      }
+    }
+  }
+
+  return { product, diff, diffcc, initialCommande, etat };
+};
+
+/**
+ * fin de la fonction de retour de produit
+ *
+ */
+
 exports.addFromMagasin = async (req, res, next) => {
   const id = req.body.id;
   const contenu = req.body.contenu;
@@ -54,6 +455,11 @@ exports.addFromMagasin = async (req, res, next) => {
       return next(err);
     });
 };
+exports.updateObjectValue = (state, index, key, value) => {
+  let temp_state = [...state];
+  temp_state[index] = { ...temp_state[index], [key]: value };
+  return temp_state;
+};
 
 exports.updateFromMagasin = async (req, res, next) => {
   const id = req.body.id;
@@ -66,7 +472,186 @@ exports.updateFromMagasin = async (req, res, next) => {
   const exist = req.body.exist;
   const missing = req.body.missing;
   const added = req.body.added;
+
   await sequelize
+    .transaction(async (t) => {
+      let commande = await db.commande.findByPk(id, { transaction: t });
+
+      if (exist.length > 0) {
+        for (const ex of exist) {
+          let initial = commande.contenu.find((p) => p.id == ex.id);
+          let index = commande.contenu.findIndex((p) => p.id == ex.id);
+
+          let val = mlSoldIncrement(ex, initial);
+          console.log(val.product);
+          /**      console.log(
+            val.product.name,
+            val.product.qttByCC,
+            val.initialCommande.qttByCC,
+            val.etat,
+            val.diff,
+            val.diffcc
+          ); */
+          let modific = this.updateObjectValue(
+            commande.contenu,
+            index,
+            "quantityParProduct",
+            val.initialCommande.quantityParProduct
+          );
+          let modificcc = this.updateObjectValue(
+            modific,
+            index,
+            "qttByCC",
+            val.initialCommande.qttByCC
+          );
+          let qttbrecva = this.updateObjectValue(
+            modificcc,
+            index,
+            "quantityBruteCVA",
+            val.initialCommande.quantityBruteCVA
+          );
+          let qttbrecccc = this.updateObjectValue(
+            qttbrecva,
+            index,
+            "quantityCCCVA",
+            val.initialCommande.quantityCCCVA
+          );
+          /*   await db.commande.update(
+            {
+              contenu: qttbrecccc,
+            },
+            {
+              where: {
+                id: id,
+              },
+              transaction: t,
+            }
+          );
+
+          await db.product.update(
+            {
+              quantityBruteCVA: val.product.quantityBruteCVA,
+              quantityCCCVA: val.product.quantityCCCVA,
+            },
+            {
+              transaction: t,
+              where: { id: ex.id },
+            }
+          );*/
+          /** if (val.etat == "add-qtt-cc") {
+            await db.commande.update(
+              {
+                contenu: qttbrecccc,
+              },
+              {
+                where: {
+                  id: id,
+                },
+                transaction: t,
+              }
+            );
+
+            await db.product.update(
+              {
+                quantityBruteCVA: val.product.quantityBruteCVA,
+                quantityCCCVA: val.product.quantityCCCVA,
+              },
+              {
+                transaction: t,
+                where: { id: ex.id },
+              }
+            );
+          }
+          if (val.etat == "minus-qtt-cc") {
+            await db.commande.update(
+              {
+                contenu: modificcc,
+              },
+              {
+                where: {
+                  id: id,
+                },
+                transaction: t,
+              }
+            );
+
+            await db.product.update(
+              {
+                quantityBruteCVA: val.product.quantityBruteCVA,
+                quantityCCCVA: val.product.quantityCCCVA,
+              },
+              {
+                transaction: t,
+                where: { id: ex.id },
+              }
+            );
+          }
+          if (val.etat == "add-qtt") {
+            await db.commande.update(
+              {
+                contenu: data,
+              },
+              {
+                where: {
+                  id: id,
+                },
+                transaction: t,
+              }
+            );
+
+            await db.product.update(
+              {
+                quantityBruteCVA: val.product.quantityBruteCVA,
+              },
+              {
+                transaction: t,
+                where: { id: ex.id },
+              }
+            );
+          }
+
+          if (val.etat == "minus-qtt") {
+            let data = this.updateObjectValue(
+              modific,
+              index,
+              "quantityBruteCVA",
+              val.initialCommande.quantityBruteCVA
+            );
+            await db.product.update(
+              {
+                quantityBruteCVA: val.product.quantityBruteCVA,
+              },
+              {
+                transaction: t,
+                where: { id: ex.id },
+              }
+            );
+            await db.commande.update(
+              {
+                contenu: data,
+              },
+              {
+                where: {
+                  id: id,
+                },
+                transaction: t,
+              }
+            );
+          } */
+        }
+      }
+    })
+    .then(function (result) {
+      res.send({
+        message: "Modification avec success",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });
+
+  /*await sequelize
     .transaction(async (t) => {
       if (exist.length > 0) {
         for (const ex of exist) {
@@ -99,17 +684,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           );
         }
       }
-      await db.commande.update(
-        {
-          contenu: contenu,
-          sorte: sorte,
-          type: type,
-          status: status,
-          vaccinateurId: vaccinateurId,
-          emprunterId: emprunterId,
-        },
-        { transaction: t, where: { id: id } }
-      );
+       
     })
     .then(function (result) {
       res.send({
@@ -119,9 +694,21 @@ exports.updateFromMagasin = async (req, res, next) => {
     .catch(function (err) {
       console.log("NO!!!");
       return next(err);
-    });
+    });*/
 };
-
+/***
+ * await db.commande.update(
+  {
+    contenu: contenu,
+    sorte: sorte,
+    type: type,
+    status: status,
+    vaccinateurId: vaccinateurId,
+    emprunterId: emprunterId,
+  },
+  { transaction: t, where: { id: id } }
+);
+ */
 exports.deleteFromMagasin = async (req, res, next) => {
   const contenu = req.body.contenu;
   await sequelize
@@ -261,7 +848,7 @@ exports.updateFromDepot = async (req, res, next) => {
           status: status,
           vaccinateurId: vaccinateurId,
           emprunterId: emprunterId,
-          dateCom:dateCom
+          dateCom: dateCom,
         },
         { transaction: t, where: { id: id } }
       );
@@ -483,11 +1070,11 @@ exports.getCredit = async (req, res) => {
       await res.respond(
         db.commande.findAndCountAll({
           where: {
-            type: "vente-depot-credit",
-            dateCom:{
+            type: ["vente-depot-credit", "credit-cva"],
+            dateCom: {
               [Op.gte]: moment(req.query.deb),
               [Op.lte]: moment(req.query.fin),
-            }
+            },
           },
           include: ["emprunter"],
         })
@@ -726,9 +1313,9 @@ exports.getCVa = async (req, res) => {
   );
 };
 
-exports.getCommande= async (req, res) => {
+exports.getCommande = async (req, res) => {
   var whereStatement = {};
-  whereStatement.type = 'vente-cva';
+  whereStatement.type = ["vente-cva", "credit-cva"];
   if (req.query.deb && req.query.fin) {
     whereStatement.dateCom = {
       [Op.gte]: moment(req.query.deb),
@@ -739,7 +1326,7 @@ exports.getCommande= async (req, res) => {
     getPagingData(
       await res.respond(
         db.commande.findAndCountAll({
-          where: whereStatement
+          where: whereStatement,
         })
       ),
       0,
@@ -750,7 +1337,12 @@ exports.getCommande= async (req, res) => {
 
 exports.getCommandetdb = async (req, res) => {
   var whereStatement = {};
-  whereStatement.type = req.query.type;
+
+  if (req.query.type == "vente-cva") {
+    whereStatement.type = [req.query.type, "credit-cva"];
+  } else {
+    whereStatement.type = req.query.type;
+  }
   if (req.query.deb && req.query.fin) {
     whereStatement.dateCom = {
       [Op.gte]: moment(req.query.deb),
@@ -761,7 +1353,7 @@ exports.getCommandetdb = async (req, res) => {
     getPagingData(
       await res.respond(
         db.commande.findAndCountAll({
-          where: whereStatement
+          where: whereStatement,
         })
       ),
       0,
