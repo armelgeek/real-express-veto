@@ -31,10 +31,6 @@ require('./routes/route')(app);
 app.use(function (req, res, next) {
   res.promise(Promise.reject(createError(404)));
 });
-let dropDatabase = false;
-  db.sequelize.sync({ force: dropDatabase }).then(() => {
-    //console.log("Drop and re-sync db.");
-  });
 app.use(function (err, req, res, next) {
   res.promise(Promise.reject(err));
 });

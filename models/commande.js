@@ -12,42 +12,48 @@ module.exports = (sequelize, Sequelize) => {
       type: {
         type: Sequelize.STRING,
       },
-      status:{
-        type: Sequelize.BOOLEAN
+      status: {
+        type: Sequelize.BOOLEAN,
       },
-      sorte:{
-        type:Sequelize.STRING
+      sorte: {
+        type: Sequelize.STRING,
       },
-      qtteBrute:{
-        type:Sequelize.INTEGER,
+      qtteBrute: {
+        type: Sequelize.INTEGER,
       },
-      qtteCC:{
-        type:Sequelize.INTEGER
+      qtteCC: {
+        type: Sequelize.INTEGER,
       },
-      refSortie:{
-        type:Sequelize.STRING
+      refSortie: {
+        type: Sequelize.STRING,
+      },
+      isdeleted: {
+        type: Sequelize.BOOLEAN,
+      },
+      deletedat: {
+        type: Sequelize.DATE,
       },
       dateCom: {
-        type: Sequelize.DATEONLY,
+        type: Sequelize.DATE,
         get: function () {
           return moment
             .utc(this.getDataValue("dateCom"))
-            .format("YYYY-MM-DD");
+            .format("YYYY-MM-DD hh:mm:ss");
         },
         field: "dateCom",
       },
       createdAt: {
-        type: Sequelize.DATEONLY,
+        type: Sequelize.DATE,
         get: function () {
           return moment
             .utc(this.getDataValue("createdAt"))
-            .format("YYYY-MM-DD");
+            .format("YYYY-MM-DD hh:mm:ss");
         },
         field: "created_at",
       },
 
       updatedAt: {
-        type: Sequelize.DATEONLY,
+        type: Sequelize.DATE,
         field: "updated_at",
       },
     },

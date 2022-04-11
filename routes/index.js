@@ -8,6 +8,7 @@ const sortieDepotController = require("../controllers/sortiedepot");
 router.get("/", (req, res) => res.send("This is root!"));
 
 router.get("/get-tdb-commande", commandeController.getCommandetdb);
+router.get("/vente-correction", commandeController.getVenteCorrection);
 router.post("/create-product", productController.createProduct);
 router.post("/update-product", productController.updateProduct);
 router.put("/update-data-product", productController.updateDataProduct);
@@ -58,3 +59,4 @@ router.get(
 );
 router.get("/recette/to/day", commandeController.getCommandeToDay);
 module.exports = router;
+router.post("/add-to-correction",commandeController.addToCorrection);
