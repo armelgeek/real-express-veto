@@ -38,7 +38,7 @@ module.exports = (sequelize, Sequelize) => {
         get: function () {
           return moment
             .utc(this.getDataValue("dateCom"))
-            .format("YYYY-MM-DD hh:mm:ss");
+            .format("YYYY-MM-DD");
         },
         field: "dateCom",
       },
@@ -47,7 +47,7 @@ module.exports = (sequelize, Sequelize) => {
         get: function () {
           return moment
             .utc(this.getDataValue("createdAt"))
-            .format("YYYY-MM-DD hh:mm:ss");
+            .format("YYYY-MM-DD");
         },
         field: "created_at",
       },

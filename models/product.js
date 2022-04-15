@@ -7,6 +7,9 @@ module.exports = (sequelize, Sequelize) => {
       name: {
         type: Sequelize.STRING,
       },
+      prixlitre: {
+        type: Sequelize.FLOAT,
+      },
       prixVente: {
         type: Sequelize.FLOAT,
       },
@@ -85,6 +88,9 @@ module.exports = (sequelize, Sequelize) => {
       },
       remise: {
         type: Sequelize.INTEGER,
+      },
+      remisePerProduct:{
+        type: Sequelize.FLOAT,
       },
       qttByCCDepot: {
         type: Sequelize.FLOAT,

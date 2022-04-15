@@ -5,30 +5,32 @@ const commandeController = require("../controllers/commande");
 const approvController = require("../controllers/approv");
 const userController = require("../controllers/user");
 const sortieDepotController = require("../controllers/sortiedepot");
+const bodyParser = require("body-parser");
+var urlencodedParser = bodyParser.urlencoded({ extended: false });
 router.get("/", (req, res) => res.send("This is root!"));
 
 router.get("/get-tdb-commande", commandeController.getCommandetdb);
 router.get("/vente-correction", commandeController.getVenteCorrection);
-router.post("/create-product", productController.createProduct);
-router.post("/update-product", productController.updateProduct);
-router.put("/update-data-product", productController.updateDataProduct);
+router.post("/create-product",urlencodedParser, productController.createProduct);
+router.post("/update-product",urlencodedParser, productController.updateProduct);
+router.put("/update-data-product",urlencodedParser, productController.updateDataProduct);
 
-router.post("/create-facture", approvController.createFacture);
-router.put("/update-facture", approvController.updateFacture);
+router.post("/create-facture",urlencodedParser, approvController.createFacture);
+router.put("/update-facture",urlencodedParser, approvController.updateFacture);
 router.delete("/delete-facture", approvController.deleteFacture);
 
-router.post("/add-to-magasin", commandeController.addToMagasin);
-router.put("/update-to-magasin", commandeController.updateToMagasin);
+router.post("/add-to-magasin",urlencodedParser, commandeController.addToMagasin);
+router.put("/update-to-magasin",urlencodedParser, commandeController.updateToMagasin);
 router.delete("/delete-to-magasin", commandeController.deleteToMagasin);
 
-router.post("/add-from-depot", commandeController.addFromDepot);
-router.put("/update-from-depot", commandeController.updateFromDepot);
+router.post("/add-from-depot",urlencodedParser, commandeController.addFromDepot);
+router.put("/update-from-depot", urlencodedParser,commandeController.updateFromDepot);
 router.delete("/delete-from-depot", commandeController.deleteFromDepot);
 
-router.post("/add-from-magasin", commandeController.addFromMagasin);
+router.post("/add-from-magasin",urlencodedParser, commandeController.addFromMagasin);
 
-router.put("/update-from-magasin", commandeController.updateFromMagasin);
-router.delete("/delete-from-magasin", commandeController.deleteFromMagasin);
+router.put("/update-from-magasin",urlencodedParser, commandeController.updateFromMagasin);
+router.post("/delete-from-magasin", commandeController.deleteFromMagasin);
 
 router.get("/get-approv-by-date", approvController.approvByDate);
 
@@ -59,4 +61,4 @@ router.get(
 );
 router.get("/recette/to/day", commandeController.getCommandeToDay);
 module.exports = router;
-router.post("/add-to-correction",commandeController.addToCorrection);
+router.post("/add-to-correction",urlencodedParser,commandeController.addToCorrection);

@@ -16,6 +16,7 @@ const {
   handleMinusCondML,
   handleSoldQuantityCC,
 } = require("./utils/functions");
+const { buy, modifyBuy, correctionBuy } = require("./buy");
 const isSpecialProductHandle = (product) => {
   return !!(
     product.condml != 0 &&
@@ -70,9 +71,6 @@ const mlSoldIncrement = (
   let diffl = 0;
   if (Number(product.qttByCC) >= 0) {
     if (Number(product.quantityParProduct) >= 0) {
-      console.log("initial:", initialCommande.quantityParProduct);
-      console.log("initial cc :", realproduct.quantityCCCVA);
-      console.log("initial cbva:", realproduct.quantityBruteCVA);
       if (
         Number(product.quantityParProduct) ==
         Number(initialCommande.quantityParProduct)
@@ -99,13 +97,14 @@ const mlSoldIncrement = (
             if (
               Number(product.qttbylitre) == Number(initialCommande.qttbylitre)
             ) {
+              decrementCond(realproduct, diffcc);
               correctionProduct(
                 initialCommande,
                 diff,
                 diffcc,
                 diffl,
                 0,
-                0,
+                2,
                 0,
                 commande,
                 whendelete,
@@ -141,44 +140,32 @@ const mlSoldIncrement = (
               );
             }
 
-            // Seul la cc qui a change le reste est toujour la meme
+            /** Seul la cc qui a change le reste est toujour la meme
             SeulLeCCAChangeLeLitreEtLaQttParCommandeSupEgal(
               realproduct,
               diffcc
-            );
+            ); */
           } else {
             // 10 +10 = 20
-            if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
-              // 40 - 10 = 30
-              if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
-                realproduct.quantityCCCVA =
-                  Number(realproduct.quantityCCCVA) - diffcc;
-              } else {
-                realproduct.quantityCCCVA = 0;
-              }
-            } else {
-              if (Number(realproduct.quantityBruteCVA) > 0) {
-                if (diffcc - Number(product.quantityCCCVA) == 0) {
-                  realproduct.quantityCCCVA = 0;
-                } else {
-                  realproduct.quantityBruteCVA =
-                    Number(realproduct.quantityBruteCVA) - 1;
-                  //100 + (60-59)
-                  realproduct.quantityCCCVA =
-                    Number(realproduct.doseDefault) -
-                    (diffcc - Number(realproduct.quantityCCCVA));
-                }
-              } else {
-                // 40 - 40 = 0
-                realproduct.quantityCCCVA = 0;
-              }
-            }
+            EgalSupNotP(realproduct, diffcc, product);
+            correctionProduct(
+              initialCommande,
+              diff,
+              diffcc,
+              diffl,
+              0,
+              1,
+              0,
+              commande,
+              whendelete,
+              product
+            );
           }
           etat = "same-cc-big-qtt";
         }
         if (product.qttByCC < initialCommande.qttByCC) {
           diffcc = initialCommande.qttByCC - product.qttByCC;
-          EgalInf(realproduct, diffcc);
+          /** EgalInf(realproduct, diffcc);
           correctionProduct(
             initialCommande,
             diff,
@@ -190,17 +177,12 @@ const mlSoldIncrement = (
             commande,
             whendelete,
             product
-          );
+          ); */
           if (isSpecialProductHandle(product)) {
             if (
               Number(product.qttbylitre) == Number(initialCommande.qttbylitre)
             ) {
-              // Seul la quantite de cc diminue mais le litre et le qttparproduit ne change pas
-              SeulLaQuantiteCCDiminueEtLeLitreEtLeQttParProductEstLaMeme(
-                realproduct,
-                diffcc,
-                product
-              );
+              incrementCond(realproduct, diffcc);
 
               correctionProduct(
                 initialCommande,
@@ -208,8 +190,8 @@ const mlSoldIncrement = (
                 diffcc,
                 diffl,
                 0,
-                0,
                 2,
+                0,
                 commande,
                 whendelete,
                 product
@@ -248,7 +230,7 @@ const mlSoldIncrement = (
               );
             }
           } else {
-            EgalInfoMin(initialCommande, diff, realproduct, diffcc);
+            EgalInfoMin(realproduct, diffcc);
             correctionProduct(
               initialCommande,
               diff,
@@ -499,6 +481,7 @@ const mlSoldIncrement = (
             }
           } else {
             // 20
+
             InfInf(realproduct, diffcc, diff);
             correctionProduct(
               initialCommande,
@@ -530,9 +513,6 @@ const mlSoldIncrement = (
               whendelete,
               product
             );
-          } else {
-            realproduct.quantityBruteCVA =
-              Number(realproduct.quantityBruteCVA) + diff;
           }
         }
         etat = "minus-qtt-with-cc";
@@ -610,7 +590,19 @@ const mlSoldIncrement = (
               );
             }
           } else {
-            // a verifier
+            decrement(realproduct, diffcc, diff, "incdec");
+            correctionProduct(
+              initialCommande,
+              diff,
+              diffcc,
+              diffl,
+              2,
+              1,
+              0,
+              commande,
+              whendelete,
+              product
+            );
           }
           // 21 > 20
         } else if (initialCommande.qttByCC < product.qttByCC) {
@@ -691,7 +683,7 @@ const mlSoldIncrement = (
               diff,
               diffcc,
               diffl,
-              1,
+              2,
               2,
               0,
               commande,
@@ -1065,48 +1057,98 @@ if (product.quantityParProduct >= 0) {
 
   }
    */
+
   console.log("etat:", etat);
-  console.log("--------- difference -------------");
-  console.log("diff:", diff);
-  console.log("diffcc:", diffcc);
-  console.log("diffl:", diffl);
-  console.log("--------- commande actuel -------------");
-  console.log("cbv:", product.quantityBruteCVA);
-  console.log("cc :", product.quantityCCCVA);
-  console.log("qqtl:", product.qttbylitre);
-  console.log("qpp:", product.quantityParProduct);
-  console.log("qbcc :", product.qttByCC);
-
-  console.log("--------- correction-------------");
-
-  console.log("correction:", initialCommande.correction);
-  console.log("correctionml:", initialCommande.correctionml);
-  console.log("correctionl:", initialCommande.correctionl);
-  console.log("correctiontype:", initialCommande.correctiontype);
-  console.log("correctiontml:", initialCommande.correctiontml);
-  console.log("correctiontl:", initialCommande.correctiontl);
-  console.log("correctiondate:", initialCommande.datedecorrection);
-  console.log("--------- whendelete actuel -------------");
+  /**console.log("--------- whendelete actuel -------------");
   console.log("cbv:", whendelete.quantityBruteCVA);
   console.log("cc :", whendelete.quantityCCCVA);
   console.log("qqtl:", whendelete.qttbylitre);
   console.log("qpp:", whendelete.quantityParProduct);
 
   console.log("qbcc :", whendelete.qttByCC);
-
-  console.log("--------- stock apres commande -------------");
-  console.log("cbv:", realproduct.quantityBruteCVA);
-  console.log("qqtl:", realproduct.qttbylitre);
-  console.log("cc :", realproduct.quantityCCCVA);
-  console.log("condval :", realproduct.condval);
+**/
+  console.log("--------- stock produit-------------");
+  console.log("---------" + product.name + "-------------");
+  if (!isSpecialProductHandle(product)) {
+    console.log(
+      "correction:",
+      initialCommande.correction,
+      "correctiontype:",
+      initialCommande.correctiontype,
+      "qttbrute",
+      "from:",
+      product.quantityBruteCVA,
+      "to:",
+      realproduct.quantityBruteCVA,
+      "with diff:",
+      diff
+    );
+    console.log(
+      "correctionml:",
+      initialCommande.correctionml,
+      "correctiontml:",
+      initialCommande.correctiontml,
+      "qttcc",
+      "from:",
+      product.quantityCCCVA,
+      "to:",
+      realproduct.quantityCCCVA,
+      "with diffcc:",
+      diffcc
+    );
+  } else {
+    console.log(
+      "correctionl:",
+      initialCommande.correctionl,
+      "correctiontl:",
+      initialCommande.correctiontl,
+      "qttlitre",
+      "from:",
+      product.quantityBruteCVA,
+      "to:",
+      realproduct.quantityBruteCVA,
+      "with diffl:",
+      diffl
+    );
+    console.log(
+      "correction:",
+      initialCommande.correction,
+      "correctiontype:",
+      initialCommande.correctiontype,
+      "qttbrute",
+      "from:",
+      product.condval,
+      "to:",
+      realproduct.condval,
+      "with diff:",
+      diff
+    );
+    console.log(
+      "correctionml:",
+      initialCommande.correctionml,
+      "correctiontype:",
+      initialCommande.correctiontml,
+      "qttcc",
+      "from:",
+      product.quantityCCCVA,
+      "to:",
+      realproduct.quantityCCCVA,
+      "with diffcc:",
+      diffcc
+    );
+  }
 
   console.log("--------- commande finale stock -------------");
-
-  console.log("cbv:", initialCommande.quantityBruteCVA);
-  console.log("cc :", initialCommande.quantityCCCVA);
-  console.log("qqtl:", initialCommande.qttbylitre);
-  console.log("qpp:", initialCommande.quantityParProduct);
-  console.log("qbcc :", initialCommande.qttByCC);
+  if (isSpecialProductHandle(product)) {
+    console.log("from:", product.qttbylitre, "to:", initialCommande.qttbylitre);
+  }
+  console.log(
+    "from:",
+    initialCommande.quantityParProduct,
+    "to:",
+    realproduct.quantityParProduct
+  );
+  console.log("from:", product.qttByCC, "to:", initialCommande.qttByCC, "cc");
 
   return {
     product,
@@ -1231,6 +1273,7 @@ exports.addFromMagasin = async (req, res, next) => {
   const vaccinateurId = req.body.vaccinateurId;
   const status = req.body.status;
   const dateCom = req.body.dateCom;
+  console.log(contenu);
   await sequelize
     .transaction(async (t) => {
       if (contenu.length > 0) {
@@ -1244,6 +1287,7 @@ exports.addFromMagasin = async (req, res, next) => {
               quantityParProduct: 0,
               qttByCC: 0,
               qttyspecificmirror: 0,
+              qttbylitre: 0,
             },
             { transaction: t, where: { id: c.id } }
           );
@@ -1290,6 +1334,7 @@ exports.updateFromMagasin = async (req, res, next) => {
   const exist = req.body.exist;
   const missing = req.body.missing;
   const added = req.body.added;
+
   await sequelize
     .transaction(async (t) => {
       let commande = await db.commande.findByPk(id, { transaction: t });
@@ -1302,106 +1347,118 @@ exports.updateFromMagasin = async (req, res, next) => {
           let realproduct = await db.product.findByPk(ex.id, {
             transaction: t,
           });
+          let realproductx = await db.product.findByPk(ex.id, {
+            transaction: t,
+          });
           let realcommande = commander.find((p) => p.id == ex.id);
-          let val = mlSoldIncrement(
+
+          let val= modifyBuy(
             ex,
             initial,
             realproduct,
-            realcommande,
+            realproductx,
+            commander,
+            false,
             realcommande
           );
-
+          console.log(realproduct.quantityBruteCVA);
+          console.log(ex.quantityParProduct);
+          console.log(realcommande.correction,realcommande.correctiontype);
           let modif = this.updateObjectValue(
             commande.contenu,
             index,
             "quantityParProduct",
-            val.initialCommande.quantityParProduct
+            ex.quantityParProduct
           );
-          let modif1 = this.updateObjectValue(
+          let modif0 = this.updateObjectValue(
             modif,
             index,
+            "qttbylitre",
+            ex.qttbylitre
+          );
+          let modif1 = this.updateObjectValue(
+            modif0,
+            index,
             "qttByCC",
-            val.initialCommande.qttByCC
+            ex.qttByCC
           );
 
           let modif2 = this.updateObjectValue(
             modif1,
             index,
             "correction",
-            val.initialCommande.correction
+            realcommande.correction
           );
           let modif3 = this.updateObjectValue(
             modif2,
             index,
             "correctionml",
-            val.initialCommande.correctionml
+            realcommande.correctionml
           );
 
           let modif4 = this.updateObjectValue(
             modif3,
             index,
             "correctiontype",
-            val.initialCommande.correctiontype
+            realcommande.correctiontype
           );
           let modif5 = this.updateObjectValue(
             modif4,
             index,
             "condval",
-            val.initialCommande.condval
+            realcommande.condval
           );
           let modif6 = this.updateObjectValue(
             modif5,
             index,
             "correctiontml",
-            val.initialCommande.correctiontml
+            realcommande.correctiontml
           );
           let modif7 = this.updateObjectValue(
             modif6,
             index,
-            "correctiontml",
-            val.initialCommande.correctiontl
+            "correctiontl",
+            realcommande.correctiontl
           );
           let modif8 = this.updateObjectValue(
             modif7,
             index,
-            "correctiontl",
-            val.initialCommande.correctionl
+            "correctionl",
+            realcommande.correctionl
           );
           cmdmodif = this.updateObjectValue(
             modif8,
             index,
             "datedecorrection",
-            val.initialCommande.datedecorrection
+            realcommande.datedecorrection
           );
-
-          /**await db.product.update(
+            await db.product.update(
             {
-              quantityBruteCVA: val.realproduct.quantityBruteCVA,
-              quantityCCCVA: val.realproduct.quantityCCCVA,
-              condval: val.condval,
+              quantityBruteCVA:realproduct.quantityBruteCVA,
+              quantityCCCVA: realproduct.quantityCCCVA,
+              condval: realproduct.condval,
             },
             {
               transaction: t,
               where: { id: ex.id },
             }
-          );**/
+          );
         }
       }
 
       if (added.length > 0) {
         for (const ad of added) {
           ad.correction = ad.quantityParProduct;
+          ad.correctionml = ad.qttByCC;
+          ad.correctionl = ad.qttbylitre;
           ad.correctiontype = 3;
+          ad.correctiontl = 3;
+          ad.correctiontml = 3;
           ad.datedecorrection = moment(new Date());
           let modifval = [];
           addmod.push(ad);
           let product = await db.product.findByPk(ad.id, { transaction: t });
-          if (isSpecialProductHandle(product)) {
-            modifval = handleMinusCondML(ad);
-          } else {
-            modifval = handleSoldQuantityCC(ad);
-          }
-
+          modifval = buy(ad);
           await db.product.update(
             {
               quantityBruteCVA: modifval.quantityBruteCVA,
@@ -1460,17 +1517,17 @@ exports.updateFromMagasin = async (req, res, next) => {
             "datedecorrection",
             moment(new Date())
           );
-          await db.product.update(
+          /**await db.product.update(
             {
               quantityBruteCVA: val.whendelete.quantityBruteCVA,
               quantityCCCVA: val.whendelete.quantityCCCVA,
               condval: val.whendelete.condval,
             },
             { transaction: t, where: { id: product.id } }
-          );
+          );**/
         }
       }
-      /** await db.commande.update(
+     await db.commande.update(
         {
           contenu: [...addmod, ...cmdmodif],
           sorte: sorte,
@@ -1478,7 +1535,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           status: status,
         },
         { transaction: t, where: { id: id } }
-      ); */
+      );
     })
     .then(function (result) {
       res.send({
@@ -1492,72 +1549,52 @@ exports.updateFromMagasin = async (req, res, next) => {
 };
 
 exports.deleteFromMagasin = async (req, res, next) => {
-  const contenu = req.body.contenu;
-  const commander = req.body.commander;
+  const commandea = req.body.commande;
+  const commander = req.body.original;
   await sequelize
     .transaction(async (t) => {
-      let commande = await db.commande.findByPk(req.body.id, {
-        transaction: t,
-      });
-      if (contenu.length > 0) {
-        for (const c of contenu) {
+      if (commandea.contenu.length > 0) {
+        for (const c of commandea.contenu) {
           let product = await db.product.findByPk(c.id, { transaction: t });
-          let index = commande.contenu.findIndex((p) => p.id == c.id);
-          let initial = commande.contenu.find((p) => p.id == c.id);
+          let index = commandea.contenu.findIndex((p) => p.id == c.id);
+          let initial = commandea.contenu.find((p) => p.id == c.id);
+          let realcommande = commandea.contenu.find((p) => p.id == c.id);
           let realproduct = await db.product.findByPk(c.id, {
             transaction: t,
           });
-          let val = mlSoldIncrement(
+          let realproductx = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
+          let realproductxx = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
+          const val = modifyBuy(
             c,
             initial,
             realproduct,
-            copy(realproduct),
-            commander
+            realproductx,
+            commander.contenu,
+            false,
+            realproductxx,
+            true
           );
-          let modificc = this.updateObjectValue(
-            contenu,
-            index,
-            "correction",
-            c.quantityParProduct
-          );
-
-          let modificcc = this.updateObjectValue(
-            modificc,
-            index,
-            "correctiontype",
-            4
-          );
-          let modificccx = this.updateObjectValue(
-            modificcc,
-            index,
-            "correctionml",
-            c.qttByCC
-          );
-          let modiff = this.updateObjectValue(
-            modificccx,
-            index,
-            "correctionl",
-            c.qttbylitre
-          );
-
-          cmdmodif = this.updateObjectValue(
-            modiff,
-            index,
-            "datedecorrection",
-            moment(new Date())
-          );
+          console.log("quantityParProduct",realproduct.quantityBruteCVA);
+          console.log("quantityCCCVA",realproduct.quantityCCCVA);
+          console.log("condval",realproduct.condval);
+          
           await db.product.update(
             {
-              quantityBruteCVA: val.whendelete.quantityBruteCVA,
-              quantityCCCVA: val.whendelete.quantityCCCVA,
-              condval: val.whendelete.condval,
+              quantityBruteCVA: realproduct.quantityBruteCVA,
+              quantityCCCVA: realproduct.quantityCCCVA,
+              condval: realproduct.condval,
             },
             { transaction: t, where: { id: c.id } }
           );
-          console.log("qttb:", val.whendelete.quantityBruteCVA);
-          console.log("qttcc:", val.whendelete.quantityCCCVA);
-          console.log("val:", val.whendelete.condval);
+          console.log("qttb:", realproduct.quantityBruteCVA);
+          console.log("qttcc:", realproduct.quantityCCCVA);
+          console.log("val:",realproduct.condval);
         }
+        console.log("hello");
       }
       await db.commande.update(
         {
@@ -1567,7 +1604,7 @@ exports.deleteFromMagasin = async (req, res, next) => {
         {
           transaction: t,
           where: {
-            id: req.body.id,
+            id: commandea.id,
           },
         }
       );
@@ -2113,7 +2150,7 @@ exports.getCredit = async (req, res) => {
       await res.respond(
         db.commande.findAndCountAll({
           where: {
-            type: ["vente-depot-credit", "credit-cva"],
+            type: ["vente-depot-credit"],
             dateCom: {
               [Op.gte]: moment(req.query.deb),
               [Op.lte]: moment(req.query.fin),
@@ -2340,8 +2377,7 @@ exports.getCommandeCVa = async (req, res) => {
     };
   }
   whereStatement.sorte = "sortie";
-  whereStatement.type = "vente-cva";
-  whereStatement.status = true;
+  whereStatement.type = req.query.type;
   res.send(
     getPagingData(
       await res.respond(
@@ -2582,52 +2618,111 @@ exports.addToCorrection = async (req, res, next) => {
 
   await sequelize
     .transaction(async (t) => {
+     // let commande = await db.commande.findByPk(id, { transaction: t });
       let realcom = [];
       if (contenu.length > 0) {
         for (const c of contenu) {
-          const val = handleCorrection(c);
+          let realproduct = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
+          let realproduct2 = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
           let index = commande.findIndex((p) => p.id == c.id);
-          let modif1 = this.updateObjectValue(
+          let afterCorrection = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
+
+          const val = modifyBuy(
+            c,
+            realproduct2,
+            realproduct,
+            afterCorrection,
+            commande,
+            true,
+            afterCorrection
+          );
+          console.log(afterCorrection.correction);
+         let modif1 = this.updateObjectValue(
             commande,
             index,
             "quantityParProduct",
-            val.diff
+            afterCorrection.correction
           );
 
           let modif2 = this.updateObjectValue(
             modif1,
             index,
             "qttByCC",
-            val.diffcc
+           afterCorrection.correctionml
           );
           let modif3 = this.updateObjectValue(
             modif2,
             index,
             "correctiontype",
-            val.correctiont
+            afterCorrection.correctiontype
           );
 
-          realcom = this.updateObjectValue(
+          modif4 = this.updateObjectValue(
             modif3,
             index,
             "qttbylitre",
-            val.diffl
+            afterCorrection.correctionl
           );
+
+          let modif5 = this.updateObjectValue(
+            modif4,
+            index,
+            "condval",
+            afterCorrection.condval
+          );
+          let modif6 = this.updateObjectValue(
+            modif5,
+            index,
+            "correctiontml",
+            afterCorrection.correctiontml
+          );
+          let modif7 = this.updateObjectValue(
+            modif6,
+            index,
+            "correctiontl",
+            afterCorrection.correctiontl
+          );
+          let modif8 = this.updateObjectValue(
+            modif7,
+            index,
+            "correctionl",
+            afterCorrection.correctionl
+          );
+          modif9 = this.updateObjectValue(
+            modif8,
+            index,
+            "datedecorrection",
+            afterCorrection.datedecorrection
+          );
+          realcom = this.updateObjectValue(
+            modif9,
+            index,
+            "qttbybrute",
+            afterCorrection.qttbybrute
+          );
+
           await db.product.update(
             {
+              quantityBrute: c.qttbybrute,
               quantityBruteCVA: isSpecialProductHandle(c)
-                ? val.content.qttbylitre
-                : val.content.quantityParProduct,
-              quantityCCCVA: val.content.qttByCC,
+                ? c.qttbylitre
+                : c.quantityParProduct,
+              quantityCCCVA: c.qttByCC,
               condval: isSpecialProductHandle(c)
-                ? val.content.quantityParProduct
+                ? c.quantityParProduct
                 : 0,
             },
             { transaction: t, where: { id: c.id } }
           );
         }
       }
-      await db.commande.create(
+     await db.commande.create(
         {
           contenu: realcom,
           sorte: sorte,
@@ -2648,84 +2743,229 @@ exports.addToCorrection = async (req, res, next) => {
       return next(err);
     });
 };
-
-function InfSup(realproduct, diffcc, diff) {
-  if (realproduct.quantityCCCVA - diffcc > 0) {
-    // 40 - 10 = 30
-    if (realproduct.quantityCCCVA - diffcc > 0) {
-      realproduct.quantityCCCVA -= diffcc;
+const incrementCond = (realproduct, qttcc, qtt = 0, type = "inc") => {
+  let plus = 0;
+  let reste = 0;
+  let dose = realproduct.condml;
+  let moinslitre = 0;
+  let restelitre = 0;
+  let add = Number(realproduct.quantityCCCVA) + Number(qttcc);
+  if (Number(add) > Number(dose)) {
+    plus = Math.floor(add / Number(dose));
+    reste = Number(qttcc) - Number(dose) * plus;
+    if (realproduct.quantityCCCVA + reste >= Number(dose)) {
+      plus += 1;
+      realproduct.quantityCCCVA =
+        Number(realproduct.quantityCCCVA) + reste - Number(dose);
     } else {
-      realproduct.quantityCCCVA = 0;
+      realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + reste;
     }
   } else {
-    if (realproduct.quantityBruteCVA > 0) {
-      if (diffcc - realproduct.quantityCCCVA == 0) {
-        realproduct.quantityCCCVA = 0;
-      } else {
-        if (realproduct.quantityBruteCVA - 1 - diff < 0) {
-          realproduct.quantityBruteCVA -= 1;
-        } else {
-          realproduct.quantityBruteCVA = 0;
-        }
-        realproduct.quantityCCCVA =
-          realproduct.doseDefault - (diffcc - realproduct.quantityCCCVA);
-      }
+    if (realproduct.quantityCCCVA + Number(qttcc) >= Number(dose)) {
+      plus += 1;
+      realproduct.quantityCCCVA =
+        Number(realproduct.quantityCCCVA) + Number(qttcc) - Number(dose);
     } else {
-      // 40 - 40 = 0
-      realproduct.quantityCCCVA = 0;
+      realproduct.quantityCCCVA =
+        Number(realproduct.quantityCCCVA) + Number(qttcc);
     }
   }
+  if (Number(plus) >= Number(condsize)) {
+    moinslitre = Math.floor(Number(plus) / Number(condsize));
+    restelitre = Number(plus) - Number(condsize) * restelitre;
+    if (product.condval - restelitre < 0) {
+      let diff = Number(restelitre) - Number(product.condval);
+      product.condval = Number(condsize) - Number(diff);
+      moinslitre += 1;
+    } else {
+      product.condval = product.condval - restelitre;
+    }
+  } else {
+    if (product.condval - Number(moins) < 0) {
+      let diff = Number(moins) - Number(product.condval);
+      let mireste = Number(condsize) - Number(diff);
+      product.condval = mireste;
+      moinslitre += 1;
+    } else {
+      product.condval -= Number(moins);
+    }
+  }
+  product.quantityBruteCVA -= moinslitre;
+};
+const decrementCond = (realproduct, qttcc) => {
+  let moins = 0,
+    reste = 0;
+  let dose = realproduct.condml;
+  let condsize = realproduct.condsize;
+  if (Number(qttcc) >= Number(dose)) {
+    moins = Math.floor(Number(qttcc) / Number(dose));
+    reste = Number(qttcc) - Number(dose) * moins;
+    if (realproduct.quantityCCCVA - reste < 0) {
+      let diff = Number(reste) - Number(realproduct.quantityCCCVA);
+      realproduct.quantityCCCVA = Number(dose) - Number(diff);
+      moins += 1;
+    } else {
+      realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) - reste;
+    }
+  } else {
+    if (realproduct.quantityCCCVA - Number(qttcc) < 0) {
+      let diff = Number(qttcc) - Number(realproduct.quantityCCCVA);
+      realproduct.quantityCCCVA = Number(dose) - Number(diff);
+      moins += 1;
+    } else {
+      realproduct.quantityCCCVA -= Number(qttcc);
+    }
+  }
+};
+/**
+ if (Number(realproduct.quantityCCCVA) + diffcc > Number(realproduct.condml)) {
+  if (Number(realproduct.condval) + 1 > realproduct.condsize) {
+    if (realproduct.quantityBruteCVA - 1 > 0) {
+      realproduct.quantityBruteCVA -= 1;
+      realproduct.condval = realproduct.condsize - 1;
+    }
+  } else {
+    realproduct.condval = Number(realproduct.condval) + 1;
+  }
+  realproduct.qttbylitre = Number(product.qttbylitre);
+  realproduct.quantityCCCVA =
+    Number(realproduct.quantityCCCVA) + diffcc - Number(realproduct.condml);
+} else {
+  realproduct.qttbylitre = Number(product.qttbylitre);
+  realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + diffcc;
+} 
+
+
+
+ */
+const increment = (realproduct, qttcc, qtt = 0, type = "inc") => {
+  let plus = 0;
+  let reste = 0;
+  let dose = realproduct.doseDefault;
+  let add = Number(realproduct.quantityCCCVA) + Number(qttcc);
+  if (type != "decinc") {
+    if (Number(add) > Number(dose)) {
+      plus = Math.floor(add / Number(dose));
+      reste = Number(qttcc) - Number(dose) * plus;
+      if (realproduct.quantityCCCVA + reste >= Number(dose)) {
+        plus += 1;
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + reste - Number(dose);
+      } else {
+        realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + reste;
+      }
+    } else {
+      if (realproduct.quantityCCCVA + Number(qttcc) >= Number(dose)) {
+        plus += 1;
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + Number(qttcc) - Number(dose);
+      } else {
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + Number(qttcc);
+      }
+    }
+  } else {
+    if (Number(qttcc) >= Number(dose)) {
+      moins = Math.floor(Number(qttcc) / Number(dose));
+      reste = Number(qttcc) - Number(dose) * moins;
+      if (realproduct.quantityCCCVA - reste < 0) {
+        let diff = Number(reste) - Number(realproduct.quantityCCCVA);
+        realproduct.quantityCCCVA = Number(dose) - Number(diff);
+        moins += 1;
+      } else {
+        realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) - reste;
+      }
+    } else {
+      if (realproduct.quantityCCCVA - Number(qttcc) < 0) {
+        let diff = Number(qttcc) - Number(realproduct.quantityCCCVA);
+        realproduct.quantityCCCVA = Number(dose) - Number(diff);
+        moins += 1;
+      } else {
+        realproduct.quantityCCCVA -= Number(qttcc);
+      }
+    }
+  }
+
+  let tt = plus + qtt;
+  if (type != "decinc") {
+    realproduct.quantityBruteCVA += tt;
+  } else {
+    realproduct.quantityBruteCVA -= plus;
+    realproduct.quantityBruteCVA += qtt;
+  }
+};
+
+const decrement = (realproduct, qttcc, qtt = 0, type = "dec") => {
+  let moins = 0,
+    reste = 0;
+  let dose = realproduct.doseDefault;
+
+  if (type != "incdec") {
+    if (Number(qttcc) >= Number(dose)) {
+      moins = Math.floor(Number(qttcc) / Number(dose));
+      reste = Number(qttcc) - Number(dose) * moins;
+      if (realproduct.quantityCCCVA - reste < 0) {
+        let diff = Number(reste) - Number(realproduct.quantityCCCVA);
+        realproduct.quantityCCCVA = Number(dose) - Number(diff);
+        moins += 1;
+      } else {
+        realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) - reste;
+      }
+    } else {
+      if (realproduct.quantityCCCVA - Number(qttcc) < 0) {
+        let diff = Number(qttcc) - Number(realproduct.quantityCCCVA);
+        realproduct.quantityCCCVA = Number(dose) - Number(diff);
+        moins += 1;
+      } else {
+        realproduct.quantityCCCVA -= Number(qttcc);
+      }
+    }
+  } else {
+    let add = Number(realproduct.quantityCCCVA) + Number(qttcc);
+    if (Number(add) > Number(dose)) {
+      moins = Math.floor(add / Number(dose));
+      reste = Number(qttcc) - Number(dose) * moins;
+      if (realproduct.quantityCCCVA + reste >= Number(dose)) {
+        moins += 1;
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + reste - Number(dose);
+      } else {
+        realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + reste;
+      }
+    } else {
+      if (realproduct.quantityCCCVA + Number(qttcc) >= Number(dose)) {
+        moins += 1;
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + Number(qttcc) - Number(dose);
+      } else {
+        realproduct.quantityCCCVA =
+          Number(realproduct.quantityCCCVA) + Number(qttcc);
+      }
+    }
+  }
+
+  if (type != "incdec") {
+    let mn = moins + qtt;
+    realproduct.quantityBruteCVA -= mn;
+  } else {
+    realproduct.quantityBruteCVA += moins;
+    realproduct.quantityBruteCVA -= qtt;
+  }
+};
+function EgalSupNotP(realproduct, qttcc) {
+  decrement(realproduct, qttcc);
+}
+
+function InfSup(realproduct, diffcc, diff) {
+  decrement(realproduct, diffcc, diff);
 }
 
 function InfInf(realproduct, diffcc, diff) {
-  if (
-    Number(realproduct.quantityCCCVA) + diffcc >
-    Number(realproduct.doseDefault)
-  ) {
-    realproduct.quantityBruteCVA =
-      Number(realproduct.quantityBruteCVA) + diff + 1;
-    realproduct.quantityCCCVA =
-      Number(realproduct.quantityCCCVA) +
-      diffcc -
-      Number(realproduct.doseDefault);
-  } else if (
-    Number(realproduct.quantityCCCVA) + diffcc ==
-    Number(realproduct.doseDefault)
-  ) {
-    realproduct.quantityBruteCVA =
-      Number(realproduct.quantityBruteCVA) + diff + 1;
-    realproduct.quantityCCCVA = 0;
-  } else {
-    realproduct.quantityBruteCVA =
-      Number(realproduct.quantityBruteCVA) + diff + 1;
-    realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + diffcc;
-  }
+  increment(realproduct, diffcc, diff);
 }
 
-function EgalInfoMin(initialCommande, diff, realproduct, diffcc) {
-  if (Number(initialCommande.quantityParProduct) - diff < 0) {
-    initialCommande.quantityParProduct =
-      Number(initialCommande.quantityParProduct) - diff;
-  } else initialCommande.quantityParProduct = 0;
-
-  if (
-    Number(realproduct.quantityCCCVA) + diffcc >
-    Number(realproduct.doseDefault)
-  ) {
-    realproduct.quantityBruteCVA = Number(realproduct.quantityBruteCVA) + 1;
-    realproduct.quantityCCCVA =
-      Number(realproduct.quantityCCCVA) +
-      diffcc -
-      Number(realproduct.doseDefault);
-  } else if (
-    Number(realproduct.quantityCCCVA) + diffcc ==
-    Number(realproduct.doseDefault)
-  ) {
-    realproduct.quantityBruteCVA = Number(realproduct.quantityBruteCVA) + 1;
-    realproduct.quantityCCCVA = 0;
-  } else {
-    realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) + diffcc;
-  }
+function EgalInfoMin(realproduct, diffcc) {
+  increment(realproduct, diffcc);
 }
 
 function InfEgalEgal(diffl, initialCommande, product, realproduct) {
@@ -2760,42 +3000,11 @@ function SupSupSupSupPhyto(
 }
 
 function SupSup(realproduct, diffcc, diff) {
-  if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
-    if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
-      realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) - diffcc;
-    } else {
-      realproduct.quantityCCCVA = 0;
-    }
-    if (realproduct.quantityBruteCVA - diff > 0) {
-      realproduct.quantityBruteCVA =
-        Number(realproduct.quantityBruteCVA) - diff;
-    } else {
-      realproduct.quantityBruteCVA = 0;
-    }
-  } else {
-    if (Number(realproduct.quantityBruteCVA) > 0) {
-      if (diffcc - Number(realproduct.quantityCCCVA) == 0) {
-        realproduct.quantityCCCVA = 0;
-      } else {
-        if (Number(realproduct.quantityBruteCVA) - diff - 1 < 0) {
-          realproduct.quantityBruteCVA = 0;
-        } else {
-          realproduct.quantityBruteCVA =
-            Number(realproduct.quantityBruteCVA) - diff - 1;
-        }
-        realproduct.quantityCCCVA =
-          Number(realproduct.doseDefault) -
-          (diffcc - Number(realproduct.quantityCCCVA));
-      }
-    } else {
-      // 40 - 40 = 0
-      realproduct.quantityCCCVA = 0;
-    }
-  }
+  increment(realproduct, diffcc, diff, "decinc");
 }
 
 function EgalInf(realproduct, diffcc) {
-  if (realproduct.quantityCCCVA - diffcc > 0) {
+  if (realproduct.quantityCCCVA - diffcc >= 0) {
     realproduct.quantityCCCVA - diffcc;
   } else {
     if (realproduct.quantityBruteCVA - 1 > 0) {
@@ -2807,15 +3016,14 @@ function EgalInf(realproduct, diffcc) {
 }
 
 function EgalSup(initialCommande, diffcc, realproduct) {
-  initialCommande.qttByCC = Number(initialCommande.qttByCC) + diffcc;
   if (realproduct.quantityCCVA - diffcc < 0) {
     if (realproduct.quantityBruteCVA - 1 > 0) {
       realproduct.quantityBruteCVA -= 1;
       realproduct.quantityCCVA =
         realproduct.doseDefault - diffcc - realproduct.quantityCCVA;
     }
-  }else{
-      realproduct.quantityCCVA -= diffcc;
+  } else {
+    realproduct.quantityCCVA -= diffcc;
   }
 }
 
@@ -3265,7 +3473,6 @@ function SeulLaQuantiteCCDiminueEtLeLitreEtLeQttParProductEstLaMeme(
 }
 
 function SeulLeCCAChangeLeLitreEtLaQttParCommandeSupEgal(realproduct, diffcc) {
-  console.log("hello leka");
   if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
     if (Number(realproduct.quantityCCCVA) - diffcc > 0) {
       realproduct.quantityCCCVA = Number(realproduct.quantityCCCVA) - diffcc;
@@ -3278,7 +3485,6 @@ function SeulLeCCAChangeLeLitreEtLaQttParCommandeSupEgal(realproduct, diffcc) {
         realproduct.quantityCCCVA = 0;
         //realproduct.condval = Number(realproduct.condval) - 1;
       } else {
-        console.log("hello world");
         if (Number(realproduct.condval) - 1 >= 0) {
           realproduct.condval = Number(realproduct.condval) - 1;
         } else {
