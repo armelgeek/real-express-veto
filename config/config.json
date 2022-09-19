@@ -2,7 +2,7 @@
   "development": {
     "username": "armel",
     "password": "@Callmewanes96",
-    "database": "cbva",
+    "database": "realdb",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "port": 3306

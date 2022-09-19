@@ -62,3 +62,4 @@ router.get(
 router.get("/recette/to/day", commandeController.getCommandeToDay);
 module.exports = router;
 router.post("/add-to-correction",urlencodedParser,commandeController.addToCorrection);
+router.post("/get-commande-bw",commandeController.getCommandeBetween2Dates);

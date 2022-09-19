@@ -49,7 +49,10 @@ module.exports = (sequelize, Sequelize) => {
       qttbylitre: {
         type: Sequelize.INTEGER,
       },
-
+      qttbybrute: {
+        type: Sequelize.INTEGER,
+      },
+     
       prixParCC: {
         type: Sequelize.FLOAT,
       },

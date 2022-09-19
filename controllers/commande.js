@@ -12,6 +12,14 @@ function copy(object) {
   }
   return output;
 }
+const deduplicationList = (list) => {
+  const ids = new Set();
+  return list.filter((s) => {
+    if (ids.has(s.id)) return false;
+    ids.add(s.id);
+    return true;
+  });
+};
 const {
   handleMinusCondML,
   handleSoldQuantityCC,
@@ -1352,7 +1360,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           });
           let realcommande = commander.find((p) => p.id == ex.id);
 
-          let val= modifyBuy(
+          let val = modifyBuy(
             ex,
             initial,
             realproduct,
@@ -1363,7 +1371,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           );
           console.log(realproduct.quantityBruteCVA);
           console.log(ex.quantityParProduct);
-          console.log(realcommande.correction,realcommande.correctiontype);
+          console.log(realcommande.correction, realcommande.correctiontype);
           let modif = this.updateObjectValue(
             commande.contenu,
             index,
@@ -1432,9 +1440,9 @@ exports.updateFromMagasin = async (req, res, next) => {
             "datedecorrection",
             realcommande.datedecorrection
           );
-            await db.product.update(
+          await db.product.update(
             {
-              quantityBruteCVA:realproduct.quantityBruteCVA,
+              quantityBruteCVA: realproduct.quantityBruteCVA,
               quantityCCCVA: realproduct.quantityCCCVA,
               condval: realproduct.condval,
             },
@@ -1527,7 +1535,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           );**/
         }
       }
-     await db.commande.update(
+      await db.commande.update(
         {
           contenu: [...addmod, ...cmdmodif],
           sorte: sorte,
@@ -1578,10 +1586,10 @@ exports.deleteFromMagasin = async (req, res, next) => {
             realproductxx,
             true
           );
-          console.log("quantityParProduct",realproduct.quantityBruteCVA);
-          console.log("quantityCCCVA",realproduct.quantityCCCVA);
-          console.log("condval",realproduct.condval);
-          
+          console.log("quantityParProduct", realproduct.quantityBruteCVA);
+          console.log("quantityCCCVA", realproduct.quantityCCCVA);
+          console.log("condval", realproduct.condval);
+
           await db.product.update(
             {
               quantityBruteCVA: realproduct.quantityBruteCVA,
@@ -1592,7 +1600,7 @@ exports.deleteFromMagasin = async (req, res, next) => {
           );
           console.log("qttb:", realproduct.quantityBruteCVA);
           console.log("qttcc:", realproduct.quantityCCCVA);
-          console.log("val:",realproduct.condval);
+          console.log("val:", realproduct.condval);
         }
         console.log("hello");
       }
@@ -2618,7 +2626,7 @@ exports.addToCorrection = async (req, res, next) => {
 
   await sequelize
     .transaction(async (t) => {
-     // let commande = await db.commande.findByPk(id, { transaction: t });
+      // let commande = await db.commande.findByPk(id, { transaction: t });
       let realcom = [];
       if (contenu.length > 0) {
         for (const c of contenu) {
@@ -2629,6 +2637,9 @@ exports.addToCorrection = async (req, res, next) => {
             transaction: t,
           });
           let index = commande.findIndex((p) => p.id == c.id);
+          let afterCorrection2 = await db.product.findByPk(c.id, {
+            transaction: t,
+          });
           let afterCorrection = await db.product.findByPk(c.id, {
             transaction: t,
           });
@@ -2640,34 +2651,34 @@ exports.addToCorrection = async (req, res, next) => {
             afterCorrection,
             commande,
             true,
-            afterCorrection
+            afterCorrection2
           );
-          console.log(afterCorrection.correction);
-         let modif1 = this.updateObjectValue(
+          console.log(afterCorrection2);
+          let modif1 = this.updateObjectValue(
             commande,
             index,
             "quantityParProduct",
-            afterCorrection.correction
+            afterCorrection2.correction
           );
 
           let modif2 = this.updateObjectValue(
             modif1,
             index,
             "qttByCC",
-           afterCorrection.correctionml
+            afterCorrection2.correctionml
           );
           let modif3 = this.updateObjectValue(
             modif2,
             index,
             "correctiontype",
-            afterCorrection.correctiontype
+            afterCorrection2.correctiontype
           );
 
           modif4 = this.updateObjectValue(
             modif3,
             index,
             "qttbylitre",
-            afterCorrection.correctionl
+            afterCorrection2.correctionl
           );
 
           let modif5 = this.updateObjectValue(
@@ -2680,49 +2691,55 @@ exports.addToCorrection = async (req, res, next) => {
             modif5,
             index,
             "correctiontml",
-            afterCorrection.correctiontml
+            afterCorrection2.correctiontml
           );
           let modif7 = this.updateObjectValue(
             modif6,
             index,
             "correctiontl",
-            afterCorrection.correctiontl
+            afterCorrection2.correctiontl
           );
           let modif8 = this.updateObjectValue(
             modif7,
             index,
             "correctionl",
-            afterCorrection.correctionl
+            afterCorrection2.correctionl
           );
           modif9 = this.updateObjectValue(
             modif8,
             index,
             "datedecorrection",
-            afterCorrection.datedecorrection
+            afterCorrection2.datedecorrection
           );
           realcom = this.updateObjectValue(
             modif9,
             index,
             "qttbybrute",
-            afterCorrection.qttbybrute
+            afterCorrection2.qttbybrute
           );
 
           await db.product.update(
             {
-              quantityBrute: c.qttbybrute,
+              quantityBrute: c.qttbybrute == 0 ? c.quantityBrute : c.qttbybrute,
               quantityBruteCVA: isSpecialProductHandle(c)
-                ? c.qttbylitre
+                ? c.qttbylitre == 0
+                  ? c.quantityBruteCVA
+                  : c.qttbylitre
+                : c.quantityParProduct == 0
+                ? c.quantityBruteCVA
                 : c.quantityParProduct,
-              quantityCCCVA: c.qttByCC,
+              quantityCCCVA: c.qttByCC == 0 ? c.quantityCCCVA : c.qttByCC,
               condval: isSpecialProductHandle(c)
-                ? c.quantityParProduct
+                ? c.quantityParProduct == 0
+                  ? c.condval
+                  : c.quantityParProduct
                 : 0,
             },
             { transaction: t, where: { id: c.id } }
           );
         }
       }
-     await db.commande.create(
+      await db.commande.create(
         {
           contenu: realcom,
           sorte: sorte,
@@ -3521,3 +3538,73 @@ function whenDeleteHandle(whendelete, realproduct, initialCommande) {
   whendelete.qttByCC = initialCommande.qttByCC;
   whendelete.qttbylitre = initialCommande.qttbylitre;
 }
+exports.getCommandeBetween2Dates = async (req, res) => {
+  const { id, prices } = req.body;
+
+  // try {
+  await sequelize.transaction(async (t) => {
+    if (prices.length > 0) {
+      prices.forEach(async (price) => {
+        let commandes = [];
+        await db.commande
+          .findAndCountAll(
+            {
+              where: {
+                dateCom: {
+                  [Op.gte]: moment(price.deb),
+                  [Op.lte]: moment(price.fin),
+                },
+              },
+            },
+            { transaction: t }
+          )
+          .then(async ({ rows, count }) => {
+            if (rows.length > 0) {
+              rows.forEach(async (r) => {
+                let contenu = r.contenu.slice();
+                contenu.forEach((con, index) => {
+                  if (con.id == id) {
+                    console.log(con.name, con.id);
+
+                    contenu[index].prixVente = price.montant * 1;
+                    commandes.push({
+                      id: r.id,
+                      contenu: contenu,
+                    });
+                  }
+                });
+              });
+            }
+           if (commandes.length > 0) {
+              console.log("has commandes");
+              await Promise.all(
+              deduplicationList(commandes).forEach(async (com) => {
+                await db.commande.update(
+                  {
+                    contenu: com.contenu,
+                  },
+                  {
+                    transaction: t,
+                    where: { id: com.id },
+                  }
+                );
+              }));
+            } 
+          }).catch(function (err) {
+            console.log("NO!!!");
+            return next(err);
+          });
+      });
+    }
+  });
+
+  res.send({
+    message: "Ok!!!",
+  });
+  /**} catch (error) {
+    res.send({
+      message: "Error!!!",
+      commandes: [],
+    });
+  }**/
+};
