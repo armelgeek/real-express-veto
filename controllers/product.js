@@ -1,6 +1,4 @@
 const db = require("../models/index.js");
-const Product = require("../models/product.js");
-const convertisseur = require("./utils/Convertisseur");
 const moment = require("moment");
 const { Op } = require("sequelize");
 const { getPagingData } = require("../lib/api/getList/index.js");

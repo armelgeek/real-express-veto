@@ -8,7 +8,7 @@ const sortieDepotController = require("../controllers/sortiedepot");
 const bodyParser = require("body-parser");
 var urlencodedParser = bodyParser.urlencoded({ extended: false });
 router.get("/", (req, res) => res.send("This is root!"));
-
+router.get("/get-cmd-by-products", commandeController.getCommandeTdbByProducts);
 router.get("/get-tdb-commande", commandeController.getCommandetdb);
 router.get("/vente-correction", commandeController.getVenteCorrection);
 router.post("/create-product",urlencodedParser, productController.createProduct);
@@ -63,3 +63,5 @@ router.get("/recette/to/day", commandeController.getCommandeToDay);
 module.exports = router;
 router.post("/add-to-correction",urlencodedParser,commandeController.addToCorrection);
 router.post("/get-commande-bw",commandeController.getCommandeBetween2Dates);
+router.post("/update-many-commandes",commandeController.updateManyCommande);
+router.post("/update-price",commandeController.updatePrice);

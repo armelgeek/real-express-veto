@@ -20,10 +20,6 @@ const deduplicationList = (list) => {
     return true;
   });
 };
-const {
-  handleMinusCondML,
-  handleSoldQuantityCC,
-} = require("./utils/functions");
 const { buy, modifyBuy, correctionBuy } = require("./buy");
 const isSpecialProductHandle = (product) => {
   return !!(
@@ -1273,7 +1269,7 @@ const returnToDepot = (product, initialCommande) => {
  */
 
 exports.addFromMagasin = async (req, res, next) => {
-  const id = req.body.id;
+  const id = Number(req.body.id);
   const contenu = req.body.contenu;
   const sorte = req.body.sorte;
   const type = req.body.type;
@@ -1286,7 +1282,7 @@ exports.addFromMagasin = async (req, res, next) => {
     .transaction(async (t) => {
       if (contenu.length > 0) {
         for (const c of contenu) {
-          let product = await db.product.findByPk(c.id, { transaction: t });
+          let product = await db.product.findByPk(Number(c.id), { transaction: t });
           await db.product.update(
             {
               quantityBruteCVA: c.quantityBruteCVA,
@@ -1297,7 +1293,7 @@ exports.addFromMagasin = async (req, res, next) => {
               qttyspecificmirror: 0,
               qttbylitre: 0,
             },
-            { transaction: t, where: { id: c.id } }
+            { transaction: t, where: { id: Number(c.id) } }
           );
         }
       }
@@ -1331,7 +1327,7 @@ exports.updateObjectValue = (state, index, key, value) => {
 };
 
 exports.updateFromMagasin = async (req, res, next) => {
-  const id = req.body.id;
+  const id = Number(req.body.id);
   const contenu = req.body.contenu;
   const commander = req.body.commande;
   const sorte = req.body.sorte;
@@ -1448,7 +1444,7 @@ exports.updateFromMagasin = async (req, res, next) => {
             },
             {
               transaction: t,
-              where: { id: ex.id },
+              where: { id: Number(ex.id) },
             }
           );
         }
@@ -1465,7 +1461,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           ad.datedecorrection = moment(new Date());
           let modifval = [];
           addmod.push(ad);
-          let product = await db.product.findByPk(ad.id, { transaction: t });
+          let product = await db.product.findByPk(Number(ad.id), { transaction: t });
           modifval = buy(ad);
           await db.product.update(
             {
@@ -1473,16 +1469,16 @@ exports.updateFromMagasin = async (req, res, next) => {
               quantityCCCVA: modifval.quantityCCCVA,
               condval: val.condval,
             },
-            { transaction: t, where: { id: product.id } }
+            { transaction: t, where: { id: Number(product.id) } }
           );
         }
       }
       if (missing.length > 0) {
         for (const m of missing) {
-          let product = await db.product.findByPk(m.id, { transaction: t });
+          let product = await db.product.findByPk(Number(m.id), { transaction: t });
           let index = commande.contenu.findIndex((p) => p.id == m.id);
           let initial = commande.contenu.find((p) => p.id == m.id);
-          let realproduct = await db.product.findByPk(m.id, {
+          let realproduct = await db.product.findByPk(Number(m.id), {
             transaction: t,
           });
           let val = mlSoldIncrement(
@@ -1542,7 +1538,7 @@ exports.updateFromMagasin = async (req, res, next) => {
           type: type,
           status: status,
         },
-        { transaction: t, where: { id: id } }
+        { transaction: t, where: { id: Number(id) } }
       );
     })
     .then(function (result) {
@@ -1555,7 +1551,56 @@ exports.updateFromMagasin = async (req, res, next) => {
       return next(err);
     });
 };
-
+exports.updatePriceFromMagasin = async (req,res,next)=>{
+  const id = Number(req.body.id);
+  const contenu = req.body.contenu;
+  await sequelize
+    .transaction(async (t) => {
+      await db.commande.update(
+        {
+          contenu: contenu
+        },
+        { transaction: t, where: { id: Number(id) } }
+      );
+    })
+    .then(function (result) {
+      res.send({
+        message: "Modification du prix avec success",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });
+}
+exports.changeFromMagasin = async (req, res, next) => {
+  const commandea = req.body.commande;
+  await sequelize
+    .transaction(async (t) => {
+      await db.commande.update(
+        {
+          isdeleted: true,
+          deletedat: moment(new Date("2021-01-01")),
+        },
+        {
+          transaction: t,
+          where: {
+            id: commandea.id,
+          },
+        }
+      );
+    })
+    .then(function (result) {
+      res.send({
+        message: "changer avec success",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });
+  //console.log(req);*/
+};
 exports.deleteFromMagasin = async (req, res, next) => {
   const commandea = req.body.commande;
   const commander = req.body.original;
@@ -1758,9 +1803,9 @@ exports.updateFromDepot = async (req, res, next) => {
               quantityBrute:
                 Number(product.quantityBrute) -
                   Number(ad.quantityParProductDepot) >=
-                0
+                  0
                   ? Number(product.quantityBrute) -
-                    Number(ad.quantityParProductDepot)
+                  Number(ad.quantityParProductDepot)
                   : 0,
               quantityParProduct: 0,
             },
@@ -1829,12 +1874,12 @@ exports.deleteFromDepot = async (req, res, next) => {
   const contenu = req.body.contenu;
   await sequelize
     .transaction(async (t) => {
-      let commande = await db.commande.findByPk(req.body.id, {
+      let commande = await db.commande.findByPk(Number(req.body.id), {
         transaction: t,
       });
       if (contenu.length > 0) {
         for (const c of contenu) {
-          let product = await db.product.findByPk(c.id, { transaction: t });
+          let product = await db.product.findByPk(Number(c.id), { transaction: t });
           await product.increment(
             {
               quantity_brute: c.quantityParProductDepot,
@@ -2025,9 +2070,9 @@ exports.updateToMagasin = async (req, res, next) => {
             {
               quantityBrute:
                 Number(product.quantityBrute) - Number(ad.quantityParProduct) >=
-                0
+                  0
                   ? Number(product.quantityBrute) -
-                    Number(ad.quantityParProduct)
+                  Number(ad.quantityParProduct)
                   : 0,
               quantityBruteCVA:
                 Number(product.quantityBruteCVA) +
@@ -2067,9 +2112,9 @@ exports.updateToMagasin = async (req, res, next) => {
               quantityBruteCVA:
                 Number(product.quantityBruteCVA) -
                   Number(m.quantityParProduct) >=
-                0
+                  0
                   ? Number(product.quantityBruteCVA) -
-                    Number(m.quantityParProduct)
+                  Number(m.quantityParProduct)
                   : 0,
               quantityParProduct: 0,
             },
@@ -2118,9 +2163,9 @@ exports.deleteToMagasin = async (req, res, next) => {
               quantityBruteCVA:
                 Number(product.quantityBruteCVA) -
                   Number(c.quantityParProduct) >
-                0
+                  0
                   ? Number(product.quantityBruteCVA) -
-                    Number(c.quantityParProduct)
+                  Number(c.quantityParProduct)
                   : 0,
               quantityParProduct: 0,
             },
@@ -2726,8 +2771,8 @@ exports.addToCorrection = async (req, res, next) => {
                   ? c.quantityBruteCVA
                   : c.qttbylitre
                 : c.quantityParProduct == 0
-                ? c.quantityBruteCVA
-                : c.quantityParProduct,
+                  ? c.quantityBruteCVA
+                  : c.quantityParProduct,
               quantityCCCVA: c.qttByCC == 0 ? c.quantityCCCVA : c.qttByCC,
               condval: isSpecialProductHandle(c)
                 ? c.quantityParProduct == 0
@@ -3529,7 +3574,17 @@ function SeulLeCCAChangeLeLitreEtLaQttParCommandeSupEgal(realproduct, diffcc) {
     }
   }
 }
+const calculateTotalX = (arr) => {
+  if (!arr || arr?.length === 0) return 0;
 
+  const total = arr.reduce((acc, val) => acc + val, 0);
+
+  return total;
+};
+
+const calculeTotalAvecRemise = (arr, remise) => {
+  return calculateTotalX(arr) - remise;
+};
 function whenDeleteHandle(whendelete, realproduct, initialCommande) {
   whendelete.quantityBruteCVA = Number(realproduct.quantityBruteCVA);
   whendelete.quantityCCCVA = Number(initialCommande.quantityCCCVA);
@@ -3539,67 +3594,220 @@ function whenDeleteHandle(whendelete, realproduct, initialCommande) {
   whendelete.qttbylitre = initialCommande.qttbylitre;
 }
 exports.getCommandeBetween2Dates = async (req, res) => {
-  const { id, prices } = req.body;
-
-  // try {
-  await sequelize.transaction(async (t) => {
-    if (prices.length > 0) {
-      prices.forEach(async (price) => {
-        let commandes = [];
-        await db.commande
-          .findAndCountAll(
-            {
+  const { id, prices, type } = req.body;
+  console.log('inona', type);
+  const recap = [];
+  if (type != 'vente-magasin') {
+    console.log('mety ato');
+    await sequelize.transaction(async (t) => {
+      if (prices.length > 0) {
+        for (const price of prices) {
+          let approvs = [];
+          await db.approvisionnement
+            .findAndCountAll({
               where: {
                 dateCom: {
                   [Op.gte]: moment(price.deb),
                   [Op.lte]: moment(price.fin),
                 },
               },
-            },
-            { transaction: t }
-          )
-          .then(async ({ rows, count }) => {
-            if (rows.length > 0) {
-              rows.forEach(async (r) => {
-                let contenu = r.contenu.slice();
-                contenu.forEach((con, index) => {
-                  if (con.id == id) {
-                    console.log(con.name, con.id);
+            })
+            .then(async ({ rows, count }) => {
+              console.log("count", count);
+              if (rows.length > 0) {
+                for (const r of rows) {
+                  let contenu = r.contenu.slice();
+                  contenu.forEach((con, index) => {
+                    if (con.id == id) {
+                      let lp = contenu[index].prixFournisseur;
+                      contenu[index].prixFournisseur = price.montant == undefined || price.montant * 1 == 0 || price.montant == ""
+                        ? contenu[index].prixFournisseur
+                        : price.montant * 1;
 
-                    contenu[index].prixVente = price.montant * 1;
-                    commandes.push({
-                      id: r.id,
-                      contenu: contenu,
-                    });
-                  }
+                      approvs.push({
+                        id: r.id,
+                        lastPrice: lp,
+                        newPrice: price.montant == undefined || price.montant * 1 == 0 || price.montant == ""
+                          ? contenu[index].prixFournisseur
+                          : price.montant * 1,
+                        lastPriceCC: 'no',
+                        lastPriceLitre: 'no',
+                        newPriceCC: 'no',
+                        newPriceLitre: 'no',
+                        contenu: contenu,
+                        remise: r.remise,
+                        createdAt: r.createdAt,
+                      });
+                    }
+                  });
+                }
+              }
+              if (approvs.length > 0) {
+                console.log("has approvs", deduplicationList(approvs));
+                let notDupl = deduplicationList(approvs);
+                recap.push({
+                  deb: price.deb,
+                  fin: price.fin,
+                  data: notDupl,
                 });
-              });
-            }
-           if (commandes.length > 0) {
-              console.log("has commandes");
-              await Promise.all(
-              deduplicationList(commandes).forEach(async (com) => {
-                await db.commande.update(
-                  {
-                    contenu: com.contenu,
-                  },
-                  {
-                    transaction: t,
-                    where: { id: com.id },
-                  }
-                );
-              }));
-            } 
-          }).catch(function (err) {
-            console.log("NO!!!");
-            return next(err);
-          });
-      });
-    }
-  });
 
+                for (const com of notDupl) {
+                  await db.approvisionnement.update(
+                    {
+                      contenu: com.contenu,
+                      totalht: calculateTotalX(
+                        com.contenu.map(
+                          (product) =>
+                            product.prixFournisseur *
+                            product.quantityParProduct -
+                            product.remise
+                        )
+                      ),
+                      total: calculeTotalAvecRemise(
+                        com.contenu.map(
+                          (product) =>
+                            product.prixFournisseur *
+                            product.quantityParProduct -
+                            product.remise
+                        ),
+                        com.remise
+                      ),
+                    },
+                    {
+                      transaction: t,
+                      where: { id: com.id },
+                    }
+                  );
+                }
+              }
+            })
+            .catch(function (err) {
+              console.log("NO!!!");
+              console.log(err);
+            });
+        }
+      }
+    });
+  } else {
+    await sequelize.transaction(async (t) => {
+
+      if (prices.length > 0) {
+        for (const price of prices) {
+          let commandes = [];
+          console.log(price.deb, price.fin)
+          await db.commande
+            .findAndCountAll({
+              where: {
+                type: ["vente-cva", "credit-cva"],
+                dateCom: {
+                  [Op.gte]: moment(price.deb),
+                  [Op.lte]: moment(price.fin),
+                },
+              },
+            })
+            .then(async ({ rows, count }) => {
+
+              if (rows.length > 0) {
+
+                for (const r of rows) {
+                  /**  console.log('-----------debut commande--------------',r.dateCom,r.id,r.type)
+                    let contenu = [...r.contenu];
+                    let x = contenu.map(e => e.id);
+                    let index = x.indexOf(Number(id));
+                    if(index != -1){
+                      console.log('x',x)
+                      console.log('content',contenu[index])
+  
+                      commandes.push({
+                        id: Number(r.id),
+                        contenu: contenu[index],
+                        date: r.dateCom
+                      })
+                    }
+                    console.log('-----------fin commande--------------') */
+                  let contenu = [...r.contenu];
+                  contenu.forEach((con, index) => {
+
+                    if (con.id == Number(id)) {
+                      console.log('con', index, id, con.id, con);
+                      let lp = contenu[index].prixVente;
+                      let lpcc = contenu[index].prixParCC;
+                      let lpl = contenu[index].prixlitre;
+                      console.log("price", price.prixparcc);
+                      contenu[index].prixVente =
+                        price.montant == undefined || price.montant * 1 == 0 || price.montant == ""
+                          ? contenu[index].prixVente
+                          : price.montant * 1;
+                      contenu[index].prixParCC =
+                        price.prixparcc == undefined || price.prixparcc * 1 == 0 || price.prixparcc == ""
+                          ? contenu[index].prixParCC
+                          : price.prixparcc * 1;
+
+                      contenu[index].prixlitre =
+                        price.prixlitre == undefined || price.prixlitre * 1 == 0 || price.prixlitre == ""
+                          ? contenu[index].prixlitre
+                          : price.prixlitre * 1;
+                      commandes.push({
+                        id: Number(r.id),
+                        lastPrice: lp,
+                        lastPriceCC: lpcc,
+                        lastPriceLitre: lpl,
+                        newPrice:
+                          price.montant == undefined || price.montant * 1 == 0 || price.montant == ""
+                            ? contenu[index].prixVente
+                            : price.montant * 1,
+                        newPriceCC:
+                          price.prixparcc == undefined || price.prixparcc * 1 == 0 || price.prixparcc == ""
+                            ? contenu[index].prixParCC
+                            : price.prixparcc * 1,
+                        newPriceLitre:
+                          price.prixlitre == undefined || price.prixlitre * 1 == 0 || price.prixlitre == ""
+                            ? contenu[index].prixlitre
+                            : price.prixlitre * 1,
+                        contenu: contenu,
+                        createdAt: r.dateCom,
+                      });
+                    }
+                  });
+                }
+              }
+              if (commandes.length > 0) {
+                console.log("has commandes", commandes);
+                let notDupl = deduplicationList(commandes);
+                recap.push({
+                  deb: price.deb,
+                  fin: price.fin,
+                  data: notDupl,
+                });
+                for (const com of notDupl) {
+
+                  await db.commande.update(
+                    {
+                      contenu: com.contenu,
+                    },
+                    {
+                      transaction: t,
+                      where: { id: Number(com.id) },
+                    }
+                  );
+                }
+              }
+            })
+            .catch(function (err) {
+              console.log("NO!!!");
+              console.log(err);
+            });
+        }
+      }
+    });
+  }
+
+  // try {
+  console.log(type);
+  console.log("recap", recap);
   res.send({
     message: "Ok!!!",
+    recap: recap,
   });
   /**} catch (error) {
     res.send({
@@ -3607,4 +3815,162 @@ exports.getCommandeBetween2Dates = async (req, res) => {
       commandes: [],
     });
   }**/
+};
+exports.getOperationCommandeCVA = async (req, res) => {
+  var whereStatement = {};
+  whereStatement.type = ["vente-cva", "credit-cva"];
+  whereStatement.isDeleted = true;
+  whereStatement.deletedat = {
+    [Op.notLike]: moment("2021-01-01"),
+  };
+  if (req.query.deb && req.query.fin) {
+    whereStatement.dateCom = {
+      [Op.gte]: moment(req.query.deb),
+      [Op.lte]: moment(req.query.fin),
+    };
+  }
+  res.send(
+    getPagingData(
+      await res.respond(
+        db.commande.findAndCountAll({
+          where: whereStatement,
+        })
+      ),
+      0,
+      10000
+    )
+  );
+};
+
+exports.getCommandeTdbByProduct = async (req, res) => {
+  var whereStatement = {};
+  if (req.query.type == "vente-cva") {
+    whereStatement.type = [req.query.type, "credit-cva"];
+  } else {
+    whereStatement.type = req.query.type;
+  }
+/** if (req.query.deb && req.query.fin) {
+     whereStatement.dateCom = {
+       [Op.gte]: moment(req.query.deb),
+       [Op.lte]: moment(req.query.fin),
+     };
+   } */
+  let {rows} = await res.respond(
+    db.commande.findAndCountAll({
+      where: whereStatement,
+    })
+  )
+
+  res.send({ nextId: 1, rows: rows, totalItems: 1000, totalPages: 100, currentPage: 0 });
+};
+exports.getCommandeTdbByProducts = async (req, res) => {
+  var whereStatement = {};
+
+  let cmd = [];
+  whereStatement.type = ["vente-cva", "credit-cva"];
+  if (req.query.deb && req.query.fin) {
+     whereStatement.dateCom = {
+       [Op.gte]: moment(req.query.deb),
+       [Op.lte]: moment(req.query.fin),
+     };
+   }
+   let x =await res.respond(
+    db.commande.findAndCountAll({
+      where: whereStatement,
+    })
+  ).then(async ({ rows, count }) => {
+    console.log('rows',rows);
+    for (const r of rows) {
+     let x = r.contenu.map(e => e.id);
+     let index = x.indexOf(Number(req.query.id));
+      if (index != -1) {
+     cmd.push({
+      id: r.id,
+      dateCom: r.dateCom,
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+      type: r.type,
+      status: r.status,
+      contenu: [r.contenu[index]]
+     });
+      }
+    };
+   
+  })
+    .catch(function (err) {
+      console.log("NO!!!");
+      console.log(err);
+    });
+
+
+  res.send({ nextId: 1,rows:cmd, totalItems: 1000, totalPages: 100, currentPage: 0 });
+};
+exports.updateManyCommande = async (req,res,next)=>{
+  console.log('commandes',req.body.commandes);
+  const {commandes} = req.body;
+  if(Array.isArray(commandes)){
+     await sequelize
+    .transaction(async (t) => {
+      if (commandes.length > 0) {
+        for (const c of commandes) {
+          await db.commande.update(
+            {
+              contenu: c.contenu
+            },
+            { transaction: t, where: { id: Number(c.id) } }
+          );
+        }
+      }
+    })
+    .then(function (result) {
+      res.send({
+        message: "Ok!!!",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });
+  }
+ /** const id = Number(req.body.id);
+  const contenu = req.body.contenu;
+  await sequelize
+    .transaction(async (t) => {
+      await db.commande.update(
+        {
+          contenu: contenu
+        },
+        { transaction: t, where: { id: Number(id) } }
+      );
+    })
+    .then(function (result) {
+      res.send({
+        message: "Modification du prix avec success",
+      });
+    })
+    .catch(function (err) {
+      console.log("NO!!!");
+      return next(err);
+    });**/
+}
+
+
+exports.updatePrice = async (req, res, next) => {
+  const id = req.body.id;
+  const dateCom = req.body.dateCom;
+  console.log(id,dateCom);
+  await db.commande.update(
+        {
+          dateCom: dateCom,
+        },
+        {  where: { id: id } }
+      ).then(function (result) {
+        res.send({
+          message: "prix  mis à jour",
+        });
+    })
+    .catch(function (err) {
+      console.log("une erreur s'est produite !!!");
+      return next(err);
+    });
 };
